@@ -1,6 +1,18 @@
 {
-  "names": { "a": "Proud", "b": "TrueJoy" },
+  "names": {
+    "a": "Proud",
+    "b": "TrueJoy"
+  },
   "currency": "$",
-  "projects": [],
+  "projects": [
+    {
+      "id": "mxg3mp0tjn2v5",
+      "owner": "a",
+      "name": "Vintage reselling",
+      "status": "active",
+      "week": "2026-12-07",
+      "created": 1796818983725
+    }
+  ],
   "updates": []
 }
