@@ -1,0 +1,157 @@
+// Kasegi relay: keeps the GitHub key secret, checks player passwords, and only ever writes data.json.
+const OWNER = 'Joy123love', REPO = 'money-contest', FILE = 'data.json', BRANCH = 'main';
+const DEFAULT_PW = 'Password 1';
+const ORIGINS = ['https://joy123love.github.io', 'http://localhost:8080', 'http://127.0.0.1:8080'];
+const PLAYERS = ['a', 'b'];
+const SESSION_DAYS = 30, MAX_FAILS = 10, LOCK_MIN = 15;
+const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}`;
+
+const te = new TextEncoder();
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromB64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const encB64 = s => { let x = ''; te.encode(s).forEach(c => x += String.fromCharCode(c)); return btoa(x); };
+const decB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
+
+function cors(req) {
+  const o = req.headers.get('Origin');
+  return {
+    'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
+    'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Vary': 'Origin',
+  };
+}
+const json = (req, body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(req) } });
+
+/* ---------- passwords ---------- */
+async function pbkdf2(pw, salt) {
+  const k = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return b64u(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 100000 }, k, 256));
+}
+async function getPw(env, p) { return JSON.parse(await env.KASEGI.get('pw:' + p) || 'null'); }
+async function checkPw(env, p, pw) {
+  const rec = await getPw(env, p);
+  if (!rec) return { ok: pw === DEFAULT_PW, v: 0, mustChange: true };
+  return { ok: (await pbkdf2(pw, fromB64u(rec.salt))) === rec.hash, v: rec.v, mustChange: false };
+}
+async function setPw(env, p, pw, prevV) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const rec = { salt: b64u(salt), hash: await pbkdf2(pw, salt), v: (prevV || 0) + 1 };
+  await env.KASEGI.put('pw:' + p, JSON.stringify(rec));
+  return rec.v;
+}
+async function locked(env, p) {
+  const f = JSON.parse(await env.KASEGI.get('fail:' + p) || 'null');
+  return f && f.n >= MAX_FAILS && Date.now() - f.t < LOCK_MIN * 60000;
+}
+async function fail(env, p) {
+  const f = JSON.parse(await env.KASEGI.get('fail:' + p) || 'null');
+  const n = f && Date.now() - f.t < LOCK_MIN * 60000 ? f.n + 1 : 1;
+  await env.KASEGI.put('fail:' + p, JSON.stringify({ n, t: Date.now() }), { expirationTtl: LOCK_MIN * 60 + 60 });
+}
+
+/* ---------- sessions ---------- */
+async function hmac(env, msg) {
+  const k = await crypto.subtle.importKey('raw', te.encode(env.SESSION_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64u(await crypto.subtle.sign('HMAC', k, te.encode(msg)));
+}
+async function issue(env, p, v, mustChange) {
+  const body = b64u(te.encode(JSON.stringify({ p, v, mc: mustChange, exp: Date.now() + SESSION_DAYS * 864e5 })));
+  return body + '.' + await hmac(env, body);
+}
+async function verify(env, tok) {
+  if (typeof tok !== 'string' || !tok.includes('.')) return null;
+  const [body, sig] = tok.split('.');
+  if (sig !== await hmac(env, body)) return null;
+  const s = JSON.parse(new TextDecoder().decode(fromB64u(body)));
+  if (s.exp < Date.now() || !PLAYERS.includes(s.p)) return null;
+  const rec = await getPw(env, s.p);
+  if ((rec ? rec.v : 0) !== s.v) return null; // password changed since
+  return s;
+}
+
+/* ---------- github ---------- */
+const gh = (env, extra = {}) => ({ Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + env.GITHUB_TOKEN, 'User-Agent': 'kasegi-relay', ...extra });
+async function readData(env) {
+  const r = await fetch(API + '?ref=' + BRANCH, { headers: gh(env) });
+  if (!r.ok) throw new Error('github read ' + r.status);
+  const j = await r.json();
+  return { sha: j.sha, data: JSON.parse(decB64(j.content)) };
+}
+
+/* ---------- validation + merge: a player may only change their own column ---------- */
+const str = (v, n) => String(v ?? '').slice(0, n);
+const num = v => Math.max(0, Math.min(1e7, Math.round((+v || 0) * 100) / 100));
+const CURS = ['£', '$', '€', '¥', 'R', '₦', '₹'];
+function merge(cur, next, p) {
+  const out = { names: { a: 'Proud', b: 'TrueJoy', ...(cur.names || {}) }, currency: cur.currency || '£', projects: cur.projects || [], updates: cur.updates || [] };
+  if (next.names && next.names[p]) out.names[p] = str(next.names[p], 24).trim() || out.names[p];
+  if (CURS.includes(next.currency)) out.currency = next.currency;
+  const mineOld = new Set(out.projects.filter(x => x.owner === p).map(x => x.id));
+  const foreignIds = new Set(out.projects.filter(x => x.owner !== p).map(x => x.id));
+  const mineNew = (Array.isArray(next.projects) ? next.projects : []).filter(x => x && x.owner === p && !foreignIds.has(x.id)).slice(0, 200)
+    .map(x => ({ id: str(x.id, 40), owner: p, name: str(x.name, 60), status: ['active', 'paused', 'done'].includes(x.status) ? x.status : 'active', week: str(x.week, 10), created: +x.created || Date.now() }));
+  const newIds = new Set(mineNew.map(x => x.id));
+  out.projects = out.projects.filter(x => x.owner !== p).concat(mineNew);
+  const myUpdates = (Array.isArray(next.updates) ? next.updates : []).filter(u => u && newIds.has(u.project)).slice(0, 5000)
+    .map(u => ({ id: str(u.id, 40), project: str(u.project, 40), week: str(u.week, 10), text: str(u.text, 500), amount: num(u.amount), ts: +u.ts || Date.now() }));
+  out.updates = out.updates.filter(u => !mineOld.has(u.project) && !newIds.has(u.project)).concat(myUpdates);
+  return out;
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
+    try {
+      if (req.method === 'GET' && url.pathname === '/data') {
+        const { data } = await readData(env);
+        return json(req, { data });
+      }
+      if (req.method !== 'POST') return json(req, { error: 'Not found' }, 404);
+      const body = await req.json().catch(() => ({}));
+
+      if (url.pathname === '/login') {
+        const p = body.player;
+        if (!PLAYERS.includes(p)) return json(req, { error: 'Unknown player' }, 400);
+        if (await locked(env, p)) return json(req, { error: `Too many tries. Wait ${LOCK_MIN} minutes.` }, 429);
+        const c = await checkPw(env, p, str(body.password, 200));
+        if (!c.ok) { await fail(env, p); return json(req, { error: 'Wrong password' }, 401); }
+        await env.KASEGI.delete('fail:' + p);
+        return json(req, { token: await issue(env, p, c.v, c.mustChange), player: p, mustChange: c.mustChange });
+      }
+
+      if (url.pathname === '/password') {
+        const s = await verify(env, body.token);
+        if (!s) return json(req, { error: 'Session expired. Log in again.' }, 401);
+        const c = await checkPw(env, s.p, str(body.current, 200));
+        if (!c.ok) { await fail(env, s.p); return json(req, { error: 'Current password is wrong' }, 401); }
+        const np = str(body.next, 200);
+        if (np.length < 6) return json(req, { error: 'Use at least 6 characters' }, 400);
+        if (np === DEFAULT_PW) return json(req, { error: 'Pick something other than the default' }, 400);
+        const v = await setPw(env, s.p, np, c.v);
+        return json(req, { token: await issue(env, s.p, v, false), player: s.p, mustChange: false });
+      }
+
+      if (url.pathname === '/save') {
+        const s = await verify(env, body.token);
+        if (!s) return json(req, { error: 'Session expired. Log in again.' }, 401);
+        if (s.mc) return json(req, { error: 'Change your password first' }, 403);
+        if (JSON.stringify(body.data || {}).length > 800000) return json(req, { error: 'Too much data' }, 413);
+        for (let i = 0; i < 4; i++) {
+          const { sha, data: cur } = await readData(env);
+          const out = merge(cur, body.data || {}, s.p);
+          const r = await fetch(API, { method: 'PUT', headers: gh(env, { 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ message: str(body.message, 100) || `Update by ${out.names[s.p]}`, content: encB64(JSON.stringify(out, null, 2) + '\n'), sha, branch: BRANCH }) });
+          if (r.status === 409 || r.status === 422) continue;
+          if (!r.ok) return json(req, { error: 'GitHub refused the save (' + r.status + ')' }, 502);
+          return json(req, { data: out });
+        }
+        return json(req, { error: 'Busy, try again' }, 409);
+      }
+      return json(req, { error: 'Not found' }, 404);
+    } catch (e) {
+      return json(req, { error: 'Relay error: ' + e.message }, 500);
+    }
+  },
+};

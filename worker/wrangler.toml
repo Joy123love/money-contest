@@ -1,0 +1,13 @@
+name = "kasegi"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# KV holds password hashes and failed-login counters.
+# id is filled in after `wrangler kv namespace create KASEGI`.
+[[kv_namespaces]]
+binding = "KASEGI"
+id = "REPLACE_WITH_KV_ID"
+
+# Secrets (set with `wrangler secret put`, never committed):
+#   GITHUB_TOKEN   fine-grained token, Contents read/write on Joy123love/money-contest only
+#   SESSION_SECRET random string used to sign login sessions

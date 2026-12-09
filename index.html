@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kasegi 稼ぎ</title>
-<meta name="description" content="A two-person side-hustle duel. Each cycle, both players log ventures and signal their progress.">
+<meta name="description" content="A two-person side-hustle duel. Each week, both players log ventures and signal their progress.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -106,6 +106,14 @@ footer button:hover:not(:disabled){box-shadow:3px 3px 0 var(--sun)}
 #sync{display:inline-flex;align-items:center;gap:8px}
 #sync::before{content:"";width:9px;height:9px;border-radius:50%;background:#8a83a8}
 #sync.ok::before{background:#5fe3a1}#sync.err::before{background:var(--sun)}
+#me{color:#fff}
+dialog{border:2px solid var(--ink);border-radius:4px;box-shadow:8px 8px 0 var(--sun);background:var(--bg2);color:var(--ink);padding:24px;width:min(420px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(29,24,56,.55)}
+dialog h2{font-size:28px}
+dialog label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.err{color:#c0262d;font-size:14px;min-height:1.4em;margin:10px 0 0}
+.drow{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.enter{min-height:36px;font-size:14px;padding:0 12px;border-color:var(--c);color:var(--c);background:transparent}
 
 @media(max-width:760px){
   .cols{grid-template-columns:minmax(0,1fr);gap:26px}
@@ -122,12 +130,12 @@ footer button:hover:not(:disabled){box-shadow:3px 3px 0 var(--sun)}
   <div class="wrap">
     <div>
       <div class="brand"><h1>Kasegi</h1><span class="jp" style="font-size:clamp(26px,4vw,40px)">稼ぎ</span></div>
-      <p class="tag">Two players. One cycle at a time. Whatever you build on the side, log it here.</p>
+      <p class="tag">Two players. One week at a time. Whatever you build on the side, log it here.</p>
     </div>
     <div class="cycle">
-      <button id="prev" aria-label="Previous cycle">←</button>
-      <span id="cycleLabel">Cycle</span>
-      <button id="next" aria-label="Next cycle">→</button>
+      <button id="prev" aria-label="Previous week">←</button>
+      <span id="cycleLabel">Week</span>
+      <button id="next" aria-label="Next week">→</button>
       <button id="now" hidden>Now</button>
     </div>
   </div>
@@ -154,16 +162,39 @@ footer button:hover:not(:disabled){box-shadow:3px 3px 0 var(--sun)}
       <div class="row">
         <label for="cur">Currency</label>
         <select id="cur" style="width:auto"><option>£</option><option>$</option><option>€</option><option>¥</option><option>R</option><option>₦</option><option>₹</option></select>
-        <button id="keyBtn">鍵 Key</button>
+        <span id="me"></span>
+        <button id="keyBtn">入 Enter</button>
+        <button id="pwBtn" hidden>鍵 Password</button>
+        <button id="outBtn" hidden>Leave</button>
       </div>
-    </div>
-    <div id="keyPanel" hidden>
-      <p>Reading is open to everyone. To write, paste a GitHub fine-grained token with <b>Contents: read and write</b> on this repo only. It stays in this browser and is sent only to api.github.com.</p>
-      <p>Make one at <a href="https://github.com/settings/personal-access-tokens/new">github.com/settings/personal-access-tokens/new</a></p>
-      <div class="row"><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1 1 260px"><button id="tokSave">Save key</button><button id="tokClear">Forget</button></div>
     </div>
   </div>
 </footer>
+
+<dialog id="gate" aria-labelledby="gateT">
+  <form id="loginForm">
+    <h2 id="gateT">入 Enter</h2>
+    <p class="quiet" style="margin:4px 0 16px">Pick your side and give your password.</p>
+    <label for="lgP">Player</label>
+    <select id="lgP"></select>
+    <label for="lgPw">Password</label>
+    <input id="lgPw" type="password" autocomplete="current-password" required>
+    <p class="err" id="lgErr"></p>
+    <div class="drow"><button type="button" data-close>Cancel</button><button class="go" style="--c:var(--ink)">Enter</button></div>
+  </form>
+  <form id="pwForm" hidden>
+    <h2>鍵 New password</h2>
+    <p class="quiet" id="pwWhy" style="margin:4px 0 16px">Set your own password. You'll use it every time from now on.</p>
+    <label for="pwCur">Current password</label>
+    <input id="pwCur" type="password" autocomplete="current-password" required>
+    <label for="pwNew">New password</label>
+    <input id="pwNew" type="password" autocomplete="new-password" minlength="6" required>
+    <label for="pwNew2">New password again</label>
+    <input id="pwNew2" type="password" autocomplete="new-password" minlength="6" required>
+    <p class="err" id="pwErr"></p>
+    <div class="drow"><button type="button" data-close>Later</button><button class="go" style="--c:var(--ink)">Save password</button></div>
+  </form>
+</dialog>
 
 <script>
 {
@@ -184,7 +215,10 @@ const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),
 const NOW=key(monday(new Date()));
 const KANJI={a:'誇',b:'喜'};
 let week=NOW,sha=null,data={names:{a:'Proud',b:'TrueJoy'},currency:'£',projects:[],updates:[]};
-let token=ls.get('kasegi-token');
+const WORKER="https://kasegi.REPLACE.workers.dev";
+let sess=null;try{sess=JSON.parse(ls.get("kasegi-session")||"null")}catch(e){}
+const canEdit=p=>!!(sess&&!sess.mustChange&&(p==null||sess.player===p));
+const setSess=s=>{sess=s;ls.set("kasegi-session",s?JSON.stringify(s):null);render()};
 
 const money=v=>data.currency+(Math.round(v*100)/100).toLocaleString(undefined,{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
 const sync=(t,c)=>{const s=$('sync');s.textContent=t;s.className=c||''};
@@ -218,49 +252,48 @@ const sync=(t,c)=>{const s=$('sync');s.textContent=t;s.className=c||''};
   $('art').innerHTML=g;
 })();
 
-/* ---------- github data ---------- */
+/* ---------- data: read via relay, fall back to GitHub ---------- */
+const norm=d=>({names:{a:"Proud",b:"TrueJoy"},currency:"£",projects:[],updates:[],...d});
 async function load(){
-  const h={Accept:'application/vnd.github+json'};if(token)h.Authorization='Bearer '+token;
-  const r=await fetch(API+'?ref='+BRANCH+'&t='+Date.now(),{headers:h,cache:'no-store'});
+  try{const r=await fetch(WORKER+"/data",{cache:"no-store"});if(!r.ok)throw 0;data=norm((await r.json()).data);return}catch(e){}
+  const r=await fetch(API+"?ref="+BRANCH+"&t="+Date.now(),{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
   if(!r.ok)throw new Error(r.status);
-  const j=await r.json();sha=j.sha;
-  const d=JSON.parse(dec(j.content));
-  data={names:{a:'Proud',b:'TrueJoy'},currency:'£',projects:[],updates:[],...d};
+  data=norm(JSON.parse(dec((await r.json()).content)));
+}
+async function call(path,body){
+  const r=await fetch(WORKER+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({error:"Relay unreachable"}));
+  if(!r.ok)throw Object.assign(new Error(j.error||("Error "+r.status)),{status:r.status});
+  return j;
 }
 let busy=Promise.resolve();
 function save(msg,fn){
-  if(!token){openKey();sync('Add your key to write','err');return}
+  if(!canEdit()){openGate();return}
   fn(data);render();
+  const snap=JSON.parse(JSON.stringify(data));
   busy=busy.then(async()=>{
-    sync('Saving…');
-    for(let tries=0;tries<3;tries++){
-      try{
-        await load();fn(data);
-        const r=await fetch(API,{method:'PUT',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token},
-          body:JSON.stringify({message:msg,content:enc(JSON.stringify(data,null,2)+'\n'),sha,branch:BRANCH})});
-        if(r.status===409||r.status===422)continue;
-        if(r.status===401||r.status===403){sync('Key rejected. Check its access.','err');break}
-        if(!r.ok)throw new Error(r.status);
-        sha=(await r.json()).content.sha;sync('Saved · in sync','ok');break;
-      }catch(e){sync('Save failed ('+e.message+'). Try again.','err');break}
-    }
+    sync("Saving…");
+    try{const j=await call("/save",{token:sess.token,data:snap,message:msg});data=norm(j.data);sync("Saved · in sync","ok")}
+    catch(e){sync("Not saved: "+e.message,"err");if(e.status===401){setSess(null);openGate()}else if(e.status===403)openPw(true);await load().catch(()=>{})}
     render();
   });
 }
 async function refresh(){
-  try{await load();sync(token?'In sync · key active':'In sync · read only','ok');
-    const typing=[...document.querySelectorAll('#cols input')].some(i=>i===document.activeElement||(i.name&&i.value));
+  try{await load();sync(sess?"In sync":"In sync · viewing","ok");
+    const typing=[...document.querySelectorAll("#cols input")].some(i=>i===document.activeElement||(i.name&&i.value));
     if(!typing)render()}
-  catch(e){sync(e.message==='403'?'GitHub rate limit hit. Add a key or wait.':'Could not reach GitHub ('+e.message+')','err')}
+  catch(e){sync("Could not load data ("+e.message+")","err")}
 }
 
 /* ---------- render ---------- */
 const sumOf=f=>data.updates.filter(f).reduce((s,u)=>s+(+u.amount||0),0);
 function render(){
   const d=pk(week),end=new Date(d);end.setDate(end.getDate()+6);
-  $('cycleLabel').innerHTML=`Cycle ${isoWeek(d)}<small>${esc(fmtD(d,{day:'numeric',month:'short'}))} – ${esc(fmtD(end,{day:'numeric',month:'short'}))}</small>`;
+  $('cycleLabel').innerHTML=`Week ${isoWeek(d)}<small>${esc(fmtD(d,{day:'numeric',month:'short'}))} – ${esc(fmtD(end,{day:'numeric',month:'short'}))}</small>`;
   $('now').hidden=week===NOW;$('next').disabled=week>=NOW;
-  $('cur').value=data.currency;
+  $("cur").value=data.currency;$("cur").disabled=!canEdit();
+  $("me").textContent=sess?"As "+(data.names[sess.player]||sess.player):"";
+  $("keyBtn").hidden=!!sess;$("pwBtn").hidden=!sess;$("outBtn").hidden=!sess;
   const owner=id=>(data.projects.find(p=>p.id===id)||{}).owner;
   const A=sumOf(u=>owner(u.project)==='a'),B=sumOf(u=>owner(u.project)==='b');
   $('tnA').textContent=data.names.a+' · harvest';$('tnB').textContent=data.names.b+' · harvest';
@@ -274,7 +307,7 @@ function col(p){
   const mine=data.projects.filter(x=>x.owner===p&&x.week<=week).sort((x,y)=>(x.status==='done')-(y.status==='done')||x.created-y.created);
   const wk=sumOf(u=>u.week===week&&mine.some(m=>m.id===u.project));
   const all=sumOf(u=>mine.some(m=>m.id===u.project));
-  const ro=token?'':' disabled';
+  const ro=canEdit(p)?'':' disabled';
   const vs=mine.map(v=>{
     const ups=data.updates.filter(u=>u.project===v.id&&u.week===week).sort((a,b)=>a.ts-b.ts);
     const tot=sumOf(u=>u.project===v.id);
@@ -285,15 +318,15 @@ function col(p){
         <button class="pill" data-act="rename" data-id="${esc(v.id)}"${ro}>Rename</button>
         <button class="pill" data-act="delv" data-id="${esc(v.id)}"${ro}>Drop</button>
       </div>
-      ${ups.length?`<ul class="sig">${ups.map(u=>`<li><span class="d">${esc(fmtD(new Date(u.ts),{weekday:'short'}))}</span><span class="t">${esc(u.text)}</span><span>${+u.amount?`<span class="m">+${esc(money(+u.amount))}</span>`:''}<button class="x" data-act="delu" data-id="${esc(u.id)}" aria-label="Delete signal"${ro}>×</button></span></li>`).join('')}</ul>`:'<p class="quiet">No signal this cycle.</p>'}
+      ${ups.length?`<ul class="sig">${ups.map(u=>`<li><span class="d">${esc(fmtD(new Date(u.ts),{weekday:'short'}))}</span><span class="t">${esc(u.text)}</span><span>${+u.amount?`<span class="m">+${esc(money(+u.amount))}</span>`:''}<button class="x" data-act="delu" data-id="${esc(u.id)}" aria-label="Delete signal"${ro}>×</button></span></li>`).join('')}</ul>`:'<p class="quiet">No signal this week.</p>'}
       ${v.status!=='done'?`<form class="sigform" data-form="sig" data-id="${esc(v.id)}">
         <input name="t" placeholder="What moved?" maxlength="500" required aria-label="Progress note"${ro}>
         <input name="m" type="number" min="0" step="0.01" placeholder="${esc(data.currency)} earned" aria-label="Amount earned"${ro}>
         <button class="go"${ro}>Signal</button></form>`:''}
     </article>`}).join('');
   return `<div class="col ${p}">
-    <div class="head"><input class="name" data-name="${p}" value="${esc(data.names[p])}" maxlength="24" aria-label="Player name"${ro}><span class="kanji">${KANJI[p]}</span></div>
-    <div class="sub"><span>This cycle <b>${esc(money(wk))}</b></span><span>All time <b>${esc(money(all))}</b></span><span>Ventures <b>${mine.filter(m=>m.status!=='done').length}</b></span></div>
+    <div class="head"><input class="name" data-name="${p}" value="${esc(data.names[p])}" maxlength="24" aria-label="Player name"${ro}>${sess?'':`<button class="enter" data-enter="${p}">Enter as ${esc(data.names[p])}</button>`}<span class="kanji">${KANJI[p]}</span></div>
+    <div class="sub"><span>This week <b>${esc(money(wk))}</b></span><span>All time <b>${esc(money(all))}</b></span><span>Ventures <b>${mine.filter(m=>m.status!=='done').length}</b></span></div>
     ${vs||`<p class="quiet" style="margin-bottom:14px">No ventures yet. Start one below.</p>`}
     <form class="newv" data-form="venture" data-p="${p}">
       <input name="n" placeholder="New venture, e.g. Vintage reselling" maxlength="60" required aria-label="New venture name"${ro}>
@@ -305,7 +338,7 @@ function col(p){
 const shift=n=>{const d=pk(week);d.setDate(d.getDate()+7*n);week=key(d);render()};
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('now').onclick=()=>{week=NOW;render()};
 document.addEventListener('submit',e=>{
-  const f=e.target;e.preventDefault();
+  const f=e.target;if(!f.dataset.form)return;e.preventDefault();
   if(f.dataset.form==='venture'){const n=f.n.value.trim();if(!n)return;const id=uid(),p=f.dataset.p;
     save(`${data.names[p]}: new venture "${n}"`,d=>{if(!d.projects.some(x=>x.id===id))d.projects.push({id,owner:p,name:n,status:'active',week,created:Date.now()})})}
   if(f.dataset.form==='sig'){const t=f.t.value.trim(),m=Math.max(0,parseFloat(f.m.value)||0);if(!t)return;const id=uid(),pid=f.dataset.id,ts=Date.now();
@@ -328,13 +361,35 @@ document.addEventListener('change',e=>{
   if(n){const v=e.target.value.trim();if(v&&v!==data.names[n])save('Rename player',d=>{d.names[n]=v});else render()}
 });
 $('cur').onchange=e=>{const c=e.target.value;save('Currency',d=>{d.currency=c})};
-const openKey=()=>{$('keyPanel').hidden=false;$('tok').focus()};
-$('keyBtn').onclick=()=>{$('keyPanel').hidden=!$('keyPanel').hidden};
-$('tokSave').onclick=()=>{const t=$('tok').value.trim();if(!t)return;token=t;ls.set('kasegi-token',t);$('tok').value='';$('keyPanel').hidden=true;refresh()};
-$('tokClear').onclick=()=>{token=null;ls.set('kasegi-token',null);$('keyPanel').hidden=true;refresh()};
+/* ---------- login ---------- */
+const gate=$("gate");
+const openGate=p=>{$("loginForm").hidden=false;$("pwForm").hidden=true;$("lgErr").textContent="";
+  $("lgP").innerHTML=["a","b"].map(k=>`<option value="${k}">${esc(data.names[k])}</option>`).join("");if(p)$("lgP").value=p;
+  $("lgPw").value="";if(!gate.open)gate.showModal();$("lgPw").focus()};
+const openPw=forced=>{$("loginForm").hidden=true;$("pwForm").hidden=false;$("pwErr").textContent="";
+  $("pwWhy").textContent=forced?"First time in. Swap the default password for your own. You will use it from now on.":"Change your password.";
+  $("pwForm").querySelector("[data-close]").hidden=!!forced;
+  ["pwCur","pwNew","pwNew2"].forEach(i=>$(i).value="");if(!gate.open)gate.showModal();$("pwCur").focus()};
+gate.addEventListener("click",e=>{if(e.target.closest("[data-close]"))gate.close()});
+gate.addEventListener("cancel",e=>{if(sess&&sess.mustChange)e.preventDefault()});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();e.stopPropagation();$("lgErr").textContent="Checking…";
+  const pw=$("lgPw").value;
+  try{const j=await call("/login",{player:$("lgP").value,password:pw});setSess(j);
+    if(j.mustChange){openPw(true);$("pwCur").value=pw;$("pwNew").focus()}else gate.close()}
+  catch(err){$("lgErr").textContent=err.message}});
+$("pwForm").addEventListener("submit",async e=>{e.preventDefault();e.stopPropagation();
+  if($("pwNew").value!==$("pwNew2").value){$("pwErr").textContent="The two new passwords differ.";return}
+  $("pwErr").textContent="Saving…";
+  try{const j=await call("/password",{token:sess.token,current:$("pwCur").value,next:$("pwNew").value});setSess(j);gate.close();sync("Password changed","ok")}
+  catch(err){$("pwErr").textContent=err.message;if(err.status===401&&/expired/i.test(err.message)){setSess(null);openGate()}}});
+$("keyBtn").onclick=()=>openGate();
+$("pwBtn").onclick=()=>openPw(false);
+$("outBtn").onclick=()=>{setSess(null);sync("Left. Viewing only.","ok")};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-enter]");if(b)openGate(b.dataset.enter)});
 
 render();refresh();
-setInterval(()=>{if(!document.hidden&&token)refresh()},60000);
+setInterval(()=>{if(!document.hidden)refresh()},60000);
+if(sess&&sess.mustChange)openPw(true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 }
 </script>
