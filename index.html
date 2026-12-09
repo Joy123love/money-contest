@@ -152,6 +152,55 @@ dialog.ticket{padding:0;width:min(520px,calc(100vw - 32px));box-shadow:8px 8px 0
 #tkDel.sure{color:#fff;background:var(--sun);border-color:var(--sun)}
 @media(max-width:760px){.meet{grid-template-columns:auto minmax(0,1fr)}.since{grid-column:1/-1;text-align:left}#tkForm{grid-template-columns:56px minmax(0,1fr)}.stub span{font-size:28px}}
 
+/* rounds, meeting states, records */
+.sky .wrap>.statsbtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 24px);right:max(5vw,16px,env(safe-area-inset-right,0px));box-shadow:4px 4px 0 var(--ink);font-weight:700}
+.round{text-align:center;font-size:14px;color:var(--mute);margin:0 0 10px;font-family:"Chakra Petch";font-weight:600}
+.meet .when{background:#2b2550;color:var(--hi);padding:2px 8px;border-radius:2px;font-weight:700;white-space:nowrap;margin-left:6px}
+.meet .when.now{background:var(--hi);color:var(--ink)}
+.meet.due{background:var(--hi);color:var(--ink);box-shadow:6px 6px 0 var(--ink);border:2px solid var(--ink)}
+.meet.due .k{color:var(--ink)}.meet.due .d{color:var(--ink)}
+#mtDone{min-height:48px;padding:0 20px;white-space:nowrap}
+#mtDone.sure{background:var(--sun);border-color:var(--ink)}
+dialog.stats-d{width:min(980px,calc(100vw - 32px));max-height:min(88vh,900px);overflow:auto;padding:0}
+.sthead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;border-bottom:2px solid var(--ink);position:sticky;top:0;background:var(--bg2);z-index:1}
+#stBody{padding:20px 22px 26px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px}
+.tile{border:1.5px solid var(--ink);border-radius:3px;padding:12px 14px;background:var(--bg);border-top:4px solid var(--c,var(--ink))}
+.tile span{display:block;font-size:13px;color:var(--mute)}
+.tile b{font-family:"Chakra Petch";font-size:26px;color:var(--c,var(--ink));display:block;line-height:1.15}
+.tile small{display:block;font-family:"Zen Kaku Gothic New";font-size:13px;color:var(--mute);font-weight:400}
+.sth{font-size:20px;margin:24px 0 10px}
+.chart{display:flex;align-items:flex-end;gap:10px;height:180px;border-bottom:2px solid var(--ink);padding-top:8px;overflow-x:auto}
+.cb{flex:1 0 44px;display:flex;flex-direction:column;align-items:center;height:100%}
+.bars{flex:1;display:flex;align-items:flex-end;gap:3px;width:100%;justify-content:center}
+.bars i{width:min(20px,45%);min-height:2px;border:1px solid var(--ink);border-bottom:0}
+.cb span{font-size:13px;color:var(--mute);padding-top:4px}
+.legend{font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 0}
+.legend i{width:12px;height:12px;display:inline-block;border:1px solid var(--ink)}
+.legend span{margin-left:8px}
+.rd{border:1.5px solid var(--ink);border-radius:3px;margin-bottom:10px;background:var(--bg2)}
+.rd summary{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto minmax(0,1fr);gap:8px 14px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
+.rd summary::-webkit-details-marker{display:none}
+.rdt{font-family:"Chakra Petch";font-weight:600}
+.rds b{font-family:"Chakra Petch";white-space:nowrap}
+.badge{font-size:13px;padding:2px 10px;border-radius:99px;border:1.5px solid var(--ink);white-space:nowrap;justify-self:start}
+.badge.w-a{background:var(--a);color:#fff}.badge.w-b{background:var(--b);color:#fff}
+.rd .mt{font-size:13px;color:var(--mute);text-align:right}
+.rdb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:4px 14px 14px;border-top:1px dashed var(--line)}
+.rdb h4{margin:10px 0 6px;font-family:"Chakra Petch"}
+.rdb ul{list-style:none;margin:0;padding:0}
+.rdb li{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:15px}
+.rdb li span:first-child{color:var(--mute);font-size:13px}
+.rdb li small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.rdb li b{font-family:"Chakra Petch";white-space:nowrap}
+@media(max-width:760px){
+  .brand{max-width:calc(100% - 120px)}
+  .sky .wrap>.statsbtn{padding:0 12px;font-size:14px}
+  .rd summary{grid-template-columns:minmax(0,1fr) auto}.rd .mt{text-align:left}
+  .rdb{grid-template-columns:minmax(0,1fr)}
+  .meet.due{grid-template-columns:minmax(0,1fr)}
+}
+
 @media(max-width:760px){
   .cols{grid-template-columns:minmax(0,1fr);gap:26px}
   .col{padding-inline:16px}
@@ -169,6 +218,7 @@ dialog.ticket{padding:0;width:min(520px,calc(100vw - 32px));box-shadow:8px 8px 0
       <div class="brand"><h1>Kasegi</h1><span class="jp" style="font-size:clamp(26px,4vw,40px)">稼ぎ</span></div>
       <p class="tag">Two players. One week at a time. Whatever you build on the side, log it here.</p>
     </div>
+    <button class="statsbtn" id="statsBtn">記録 Records</button>
     <div class="cycle">
       <button id="prev" aria-label="Previous week">←</button>
       <span id="cycleLabel">Week</span>
@@ -179,7 +229,8 @@ dialog.ticket{padding:0;width:min(520px,calc(100vw - 32px));box-shadow:8px 8px 0
 </header>
 
 <main>
-  <section class="wrap duel" aria-label="Total harvest">
+  <section class="wrap duel" aria-label="This round">
+    <p class="round" id="roundLbl"></p>
     <div class="totals">
       <div class="l"><div class="who" id="tnA">Proud · harvest</div><div class="fig-n" id="totA">$0</div></div>
       <div class="vs">対</div>
@@ -187,10 +238,10 @@ dialog.ticket{padding:0;width:min(520px,calc(100vw - 32px));box-shadow:8px 8px 0
     </div>
     <div class="bar"><i class="ba" id="barA" style="width:50%"></i><i class="bb" id="barB" style="width:50%"></i></div>
     <p class="verdict" id="verdict"><span>Even. Nobody has drawn first blood.</span></p>
-    <div class="meet" aria-label="Monthly meeting">
+    <div class="meet" id="meet" aria-label="Monthly meeting">
       <span class="k">会議</span>
-      <div><h2>Monthly meeting</h2><div class="d">First Sunday of every month. Next: <b id="mtDate">…</b><span id="mtWhen"></span></div></div>
-      <div class="since">Since the last one (<span id="mtPrev"></span>)<br><span id="mtA">Proud</span> <b id="mtAv">$0</b> · <span id="mtB">TrueJoy</span> <b id="mtBv">$0</b></div>
+      <div id="mtMid"></div>
+      <div id="mtSide"></div>
     </div>
   </section>
 
@@ -255,6 +306,11 @@ dialog.ticket{padding:0;width:min(520px,calc(100vw - 32px));box-shadow:8px 8px 0
   </form>
 </dialog>
 
+<dialog id="stats" class="stats-d" aria-labelledby="stT">
+  <div class="sthead"><h2 id="stT">記録 Records</h2><button data-stclose>Close</button></div>
+  <div id="stBody"></div>
+</dialog>
+
 <script>
 {
 const OWNER='Joy123love',REPO='money-contest',FILE='data.json',BRANCH='main';
@@ -273,7 +329,7 @@ const enc=s=>{const b=new TextEncoder().encode(s);let x='';b.forEach(c=>x+=Strin
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
 const NOW=key(monday(new Date()));
 const KANJI={a:'誇',b:'喜'};
-let week=NOW,sha=null,data={names:{a:'Proud',b:'TrueJoy'},currency:'$',items:[]};
+let week=NOW,sha=null,data={names:{a:'Proud',b:'TrueJoy'},currency:'$',items:[],meetings:[]};
 const WORKER="https://kasegi.kasegi-worker.workers.dev";
 let sess=null;try{sess=JSON.parse(ls.get("kasegi-session")||"null")}catch(e){}
 const canEdit=p=>!!(sess&&!sess.mustChange&&(p==null||sess.player===p));
@@ -312,7 +368,7 @@ const sync=(t,c)=>{const s=$('sync');s.textContent=t;s.className=c||''};
 })();
 
 /* ---------- data: read via relay, fall back to GitHub ---------- */
-const norm=d=>({names:{a:"Proud",b:"TrueJoy"},currency:"$",items:[],...d});
+const norm=d=>({names:{a:"Proud",b:"TrueJoy"},currency:"$",items:[],meetings:[],...d});
 async function load(){
   try{const r=await fetch(WORKER+"/data",{cache:"no-store"});if(!r.ok)throw 0;data=norm((await r.json()).data);return}catch(e){}
   const r=await fetch(API+"?ref="+BRANCH+"&t="+Date.now(),{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
@@ -344,56 +400,119 @@ async function refresh(){
   catch(e){sync("Could not load data ("+e.message+")","err")}
 }
 
-/* ---------- render ---------- */
+/* ---------- rounds: one round runs from a meeting day (first Sunday) to the next ---------- */
 const sumOf=f=>data.items.filter(f).reduce((s,x)=>s+(+x.amount||0),0);
 const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
 const firstSun=(y,m)=>{const d=new Date(y,m,1);d.setDate(1+(7-d.getDay())%7);return d};
-function meeting(){
-  const t=day0(new Date());
-  let next=firstSun(t.getFullYear(),t.getMonth());
-  if(next<t)next=firstSun(t.getFullYear(),t.getMonth()+1);
-  let prev=firstSun(t.getFullYear(),t.getMonth());
-  if(prev>=t)prev=firstSun(t.getFullYear(),t.getMonth()-1);
-  const n=Math.round((next-t)/864e5);
-  $('mtDate').textContent=fmtD(next,{weekday:'long',day:'numeric',month:'long'});
-  $('mtWhen').textContent=n===0?'Today':n===1?'Tomorrow':'in '+n+' days';
-  $('mtWhen').classList.toggle('now',n<=1);
-  const since=prev.getTime();
-  $('mtPrev').textContent=fmtD(prev,{day:'numeric',month:'short'});
-  $('mtA').textContent=data.names.a;$('mtB').textContent=data.names.b;
-  $('mtAv').textContent=money(sumOf(x=>x.owner==='a'&&x.ts>=since));
-  $('mtBv').textContent=money(sumOf(x=>x.owner==='b'&&x.ts>=since));
+const short=d=>fmtD(d,{day:'numeric',month:'short'});
+function roundOf(t){
+  const d=day0(new Date(t));let s=firstSun(d.getFullYear(),d.getMonth());
+  if(d<s)s=firstSun(d.getFullYear(),d.getMonth()-1);
+  const e=firstSun(s.getFullYear(),s.getMonth()+1);
+  return{start:s,end:e,key:key(s),last:new Date(e.getFullYear(),e.getMonth(),e.getDate()-1)};
+}
+const inR=(x,r)=>x.ts>=r.start.getTime()&&x.ts<r.end.getTime();
+const held=dk=>data.meetings.find(m=>m.date===dk);
+function state(){
+  const t=day0(new Date()),ms=firstSun(t.getFullYear(),t.getMonth());
+  const today=t.getTime()===ms.getTime(),mk=key(ms),done=held(mk);
+  const reviewing=today&&!done;
+  const round=reviewing?roundOf(ms.getTime()-1):roundOf(Date.now());
+  return{t,ms,mk,today,done,reviewing,round};
+}
+function meeting(S,A,B){
+  const m=$('meet');m.classList.toggle('due',S.reviewing);
+  const nx=S.round.end,n=Math.round((nx-S.t)/864e5);
+  let mid,side;
+  if(S.reviewing){
+    mid=`<h2>Meeting day</h2><div class="d">Review the round, then confirm the meeting. The new round starts once it's confirmed.</div>`;
+    side=canEdit()?`<button class="go" id="mtDone" style="--c:var(--ink)">✓ Meeting held</button>`:`<span class="d">Enter to confirm the meeting</span>`;
+  }else{
+    const by=S.done?data.names[S.done.by]||'':'';
+    mid=`<h2>Monthly meeting</h2><div class="d">${S.today&&S.done?`Held today, confirmed by <b>${esc(by)}</b>. New round started. `:''}Next: <b>${esc(fmtD(nx,{weekday:'long',day:'numeric',month:'long'}))}</b><span class="when${n<=1?' now':''}">${n===1?'Tomorrow':'in '+n+' days'}</span></div>`;
+    side=`<div class="since">This round ends at the meeting<br>${esc(data.names.a)} <b>${esc(money(A))}</b> · ${esc(data.names.b)} <b>${esc(money(B))}</b></div>`;
+  }
+  $('mtMid').innerHTML=mid;$('mtSide').innerHTML=side;
+  const btn=$('mtDone');
+  if(btn)btn.onclick=()=>{
+    if(!btn.classList.contains('sure')){btn.classList.add('sure');btn.textContent='Tap again to confirm';return}
+    const r=S.round,a=sumOf(x=>x.owner==='a'&&inR(x,r)),b=sumOf(x=>x.owner==='b'&&inR(x,r));
+    save('Meeting held '+S.mk,d=>{if(!d.meetings.some(m=>m.date===S.mk))d.meetings.push({date:S.mk,by:sess.player,ts:Date.now(),a,b})});
+  };
 }
 function render(){
   const d=pk(week),end=new Date(d);end.setDate(end.getDate()+6);
-  $('cycleLabel').innerHTML=`Week ${isoWeek(d)}<small>${esc(fmtD(d,{day:'numeric',month:'short'}))} – ${esc(fmtD(end,{day:'numeric',month:'short'}))}</small>`;
+  $('cycleLabel').innerHTML=`Week ${isoWeek(d)}<small>${esc(short(d))} – ${esc(short(end))}</small>`;
   $('now').hidden=week===NOW;$('next').disabled=week>=NOW;
   $('cur').value=data.currency;$('cur').disabled=!canEdit();
   $('me').textContent=sess?'As '+(data.names[sess.player]||sess.player):'';
   $('keyBtn').hidden=!!sess;$('pwBtn').hidden=!sess;$('outBtn').hidden=!sess;
-  const A=sumOf(x=>x.owner==='a'),B=sumOf(x=>x.owner==='b');
-  $('tnA').textContent=data.names.a+' · harvest';$('tnB').textContent=data.names.b+' · harvest';
+  const S=state(),r=S.round;
+  const A=sumOf(x=>x.owner==='a'&&inR(x,r)),B=sumOf(x=>x.owner==='b'&&inR(x,r));
+  $('roundLbl').textContent=(S.reviewing?'Round under review · ':'This round · ')+short(r.start)+' – '+short(r.last);
+  $('tnA').textContent=data.names.a;$('tnB').textContent=data.names.b;
   $('totA').textContent=money(A);$('totB').textContent=money(B);
   const pa=A+B?A/(A+B)*100:50;$('barA').style.width=pa+'%';$('barB').style.width=(100-pa)+'%';
-  $('verdict').innerHTML=`<span>${esc(A===B?'Even. Nobody has drawn first blood.':`${A>B?data.names.a:data.names.b} leads by ${money(Math.abs(A-B))}.`)}</span>`;
-  meeting();
-  $('cols').innerHTML=['a','b'].map(col).join('');
+  $('verdict').innerHTML=`<span>${esc(A===B?(A?'Dead level.':'Fresh round. Nobody has drawn first blood.'):`${A>B?data.names.a:data.names.b} leads the round by ${money(Math.abs(A-B))}.`)}</span>`;
+  meeting(S,A,B);
+  $('cols').innerHTML=['a','b'].map(p=>col(p,r)).join('');
+  if($('stats').open)stats();
 }
-function col(p){
+function col(p,r){
   const mine=canEdit(p),ro=mine?'':' disabled';
   const list=data.items.filter(x=>x.owner===p&&x.week===week).sort((a,b)=>b.ts-a.ts);
-  const wk=list.reduce((s,x)=>s+(+x.amount||0),0),all=sumOf(x=>x.owner===p);
+  const wk=list.reduce((s,x)=>s+(+x.amount||0),0),rd=sumOf(x=>x.owner===p&&inR(x,r));
   const rows=list.map(x=>`<article class="item${mine?' mine':''}"${mine?` data-edit="${esc(x.id)}" tabindex="0" role="button" aria-label="Edit ${esc(x.name)}"`:''}>
       <h3>${esc(x.name)}</h3><span class="amt">${+x.amount?'+':''}${esc(money(+x.amount||0))}</span>
       ${x.desc?`<p>${esc(x.desc)}</p>`:''}
       <span class="when">${esc(fmtD(new Date(x.ts),{weekday:'short',day:'numeric',month:'short'}))}</span></article>`).join('');
   return `<div class="col ${p}">
     <div class="head"><input class="name" data-name="${p}" value="${esc(data.names[p])}" maxlength="24" aria-label="Player name"${ro}>${sess?'':`<button class="enter" data-enter="${p}">Enter as ${esc(data.names[p])}</button>`}<span class="kanji">${KANJI[p]}</span></div>
-    <div class="sub"><span>This week <b>${esc(money(wk))}</b></span><span>All time <b>${esc(money(all))}</b></span><span>Items <b>${list.length}</b></span></div>
+    <div class="sub"><span>This week <b>${esc(money(wk))}</b></span><span>This round <b>${esc(money(rd))}</b></span><span>Items <b>${list.length}</b></span></div>
     ${mine?`<button class="add" data-add="${p}">+ Add item</button>`:''}
     ${rows||`<p class="quiet">Nothing logged this week.</p>`}
   </div>`;
 }
+
+/* ---------- records ---------- */
+function stats(){
+  const S=state(),first=data.items.length?Math.min(...data.items.map(x=>x.ts)):Date.now();
+  const rounds=[];let r=roundOf(first);
+  while(r.start<=S.round.start){rounds.push(r);r=roundOf(r.end.getTime())}
+  const rows=rounds.map(r=>{
+    const ia=data.items.filter(x=>x.owner==='a'&&inR(x,r)),ib=data.items.filter(x=>x.owner==='b'&&inR(x,r));
+    const a=ia.reduce((s,x)=>s+(+x.amount||0),0),b=ib.reduce((s,x)=>s+(+x.amount||0),0);
+    const live=r.key===S.round.key,m=held(key(r.end));
+    return{r,ia,ib,a,b,live,m,win:live||a===b?null:a>b?'a':'b'};
+  });
+  const done=rows.filter(x=>!x.live),wins={a:done.filter(x=>x.win==='a').length,b:done.filter(x=>x.win==='b').length};
+  const allA=sumOf(x=>x.owner==='a'),allB=sumOf(x=>x.owner==='b');
+  const best=[...data.items].sort((x,y)=>y.amount-x.amount)[0];
+  const max=Math.max(1,...rows.map(x=>Math.max(x.a,x.b)));
+  const nm=p=>esc(data.names[p]);
+  const tile=(l,v,c)=>`<div class="tile"${c?` style="--c:var(--${c})"`:''}><span>${l}</span><b>${v}</b></div>`;
+  const list=(items,p)=>items.length?items.sort((x,y)=>x.ts-y.ts).map(x=>`<li><span>${esc(fmtD(new Date(x.ts),{day:'numeric',month:'short'}))}</span><span>${esc(x.name)}${x.desc?`<small>${esc(x.desc)}</small>`:''}</span><b>${esc(money(+x.amount||0))}</b></li>`).join(''):`<li class="quiet">Nothing logged</li>`;
+  $('stBody').innerHTML=`
+    <div class="tiles">
+      ${tile('Rounds won · '+nm('a'),wins.a,'a')}${tile('Rounds won · '+nm('b'),wins.b,'b')}
+      ${tile('All time · '+nm('a'),esc(money(allA)),'a')}${tile('All time · '+nm('b'),esc(money(allB)),'b')}
+      ${tile('Biggest single item',best?esc(money(best.amount))+`<small>${esc(best.name)} · ${nm(best.owner)}</small>`:'—')}
+      ${tile('Meetings held',data.meetings.length)}
+    </div>
+    <h3 class="sth">Round by round</h3>
+    <div class="chart">${rows.slice(-12).map(x=>`<div class="cb"><div class="bars"><i style="height:${x.a/max*100}%;background:var(--a)" title="${nm('a')} ${esc(money(x.a))}"></i><i style="height:${x.b/max*100}%;background:var(--b)" title="${nm('b')} ${esc(money(x.b))}"></i></div><span>${esc(fmtD(x.r.start,{month:'short'}))}</span></div>`).join('')}</div>
+    <p class="legend"><i style="background:var(--a)"></i>${nm('a')} <i style="background:var(--b)"></i>${nm('b')} <span>Each pair is one round, meeting to meeting.</span></p>
+    <h3 class="sth">Past records</h3>
+    ${rows.slice().reverse().map(x=>`<details class="rd"${x.live?' open':''}>
+      <summary><span class="rdt">${esc(short(x.r.start))} – ${esc(short(x.r.last))}</span>
+        <span class="rds"><b style="color:var(--a)">${esc(money(x.a))}</b> · <b style="color:var(--b)">${esc(money(x.b))}</b></span>
+        <span class="badge${x.win?' w-'+x.win:''}">${x.live?(S.reviewing?'Under review':'In progress'):x.win?nm(x.win)+' won':'Tied'}</span>
+        <span class="mt">${x.live?'':x.m?'✓ Meeting held':'Meeting not confirmed'}</span></summary>
+      <div class="rdb"><div><h4 style="color:var(--a)">${nm('a')}</h4><ul>${list(x.ia,'a')}</ul></div><div><h4 style="color:var(--b)">${nm('b')}</h4><ul>${list(x.ib,'b')}</ul></div></div>
+    </details>`).join('')}`;
+}
+$('statsBtn').onclick=()=>{stats();$('stats').showModal()};
+$('stats').addEventListener('click',e=>{if(e.target.closest('[data-stclose]')||e.target===$('stats'))$('stats').close()});
 
 /* ---------- ticket ---------- */
 const tk=$('ticket');let tkP=null,tkId=null;

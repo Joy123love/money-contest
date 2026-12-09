@@ -84,13 +84,21 @@ const str = (v, n) => String(v ?? '').slice(0, n);
 const num = v => Math.max(0, Math.min(1e7, Math.round((+v || 0) * 100) / 100));
 const CURS = ['£', '$', '€', '¥', 'R', '₦', '₹'];
 function merge(cur, next, p) {
-  const out = { names: { a: "Proud", b: "TrueJoy", ...(cur.names || {}) }, currency: cur.currency || "$", items: Array.isArray(cur.items) ? cur.items : [] };
+  const out = { names: { a: "Proud", b: "TrueJoy", ...(cur.names || {}) }, currency: cur.currency || "$", items: Array.isArray(cur.items) ? cur.items : [], meetings: Array.isArray(cur.meetings) ? cur.meetings : [] };
   if (next.names && next.names[p]) out.names[p] = str(next.names[p], 24).trim() || out.names[p];
   if (CURS.includes(next.currency)) out.currency = next.currency;
   const foreign = new Set(out.items.filter(x => x.owner !== p).map(x => x.id));
   const mine = (Array.isArray(next.items) ? next.items : []).filter(x => x && x.owner === p && !foreign.has(x.id)).slice(0, 3000)
     .map(x => ({ id: str(x.id, 40), owner: p, name: str(x.name, 60).trim() || "Untitled", amount: num(x.amount), desc: str(x.desc, 500), week: str(x.week, 10), ts: +x.ts || Date.now() }));
   out.items = out.items.filter(x => x.owner !== p).concat(mine);
+  // meetings: append-only; a player may confirm a meeting on (about) its first-Sunday date
+  for (const m of Array.isArray(next.meetings) ? next.meetings : []) {
+    const ds = str(m && m.date, 10);
+    if (!/^d{4}-d{2}-d{2}$/.test(ds) || out.meetings.some(x => x.date === ds)) continue;
+    const [y, mo, d] = ds.split("-").map(Number), dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCDay() !== 0 || d > 7 || Math.abs(Date.now() - dt.getTime()) > 2.5 * 864e5) continue;
+    out.meetings.push({ date: ds, by: p, ts: Date.now(), a: num(m.a), b: num(m.b) });
+  }
   return out;
 }
 
