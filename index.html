@@ -245,6 +245,29 @@ dialog.wallet-d{width:min(1000px,calc(100vw - 32px));max-height:min(90vh,940px);
   .brow{grid-template-columns:minmax(0,1fr) auto 32px}.brow .bt{grid-column:1/-1;grid-row:2}
 }
 
+/* paid / costs / net */
+.tk2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.tknet{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding:8px 12px;background:var(--bg);border:1.5px dashed var(--ink);border-radius:3px}
+.tknet b{font-family:"Chakra Petch";font-size:22px;color:var(--c)}
+.tknet b.neg{color:var(--sun)}
+.item .pc{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:2px}
+.item .pc b{font-family:"Chakra Petch";color:var(--ink);font-weight:600}
+table.sum,table.it{width:100%;border-collapse:collapse;font-size:15px}
+table.sum th,table.sum td,table.it th,table.it td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.sum th:first-child,table.it td.pn,table.it th:nth-child(2){text-align:left}
+table.sum thead th,table.it thead th{font-size:13px;color:var(--mute);font-weight:500;border-bottom:1.5px solid var(--ink)}
+table.sum td,table.it td{font-family:"Chakra Petch";font-variant-numeric:tabular-nums}
+table.sum th[scope=row]{font-family:"Chakra Petch";font-weight:700}
+td.net{font-weight:700}
+table.it td.dt{color:var(--mute);font-size:13px;text-align:left}
+table.it td.pn{font-family:"Zen Kaku Gothic New";white-space:normal;min-width:9em}
+table.it td.pn small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+table.it tfoot td{border-top:1.5px solid var(--ink);border-bottom:0;font-weight:700}
+.rdin{padding:4px 14px 14px;border-top:1px dashed var(--line)}
+.rdin .rdb{padding:0;border:0}
+.rds small{color:var(--mute);font-size:13px}
+@media(max-width:760px){.tk2{grid-template-columns:minmax(0,1fr)}}
+
 @media(max-width:760px){
   .cols{grid-template-columns:minmax(0,1fr);gap:26px}
   .col{padding-inline:16px}
@@ -341,8 +364,11 @@ dialog.wallet-d{width:min(1000px,calc(100vw - 32px));max-height:min(90vh,940px);
       <h2 id="tkT">New item</h2>
       <label for="tkName">Project name</label>
       <input id="tkName" maxlength="60" required placeholder="e.g. Sold old trainers">
-      <label for="tkAmt" id="tkAmtL">Amount gained</label>
-      <input id="tkAmt" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="0.00">
+      <div class="tk2">
+        <div><label for="tkPaid" id="tkPaidL">Paid by client</label><input id="tkPaid" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="0.00"></div>
+        <div><label for="tkCost" id="tkCostL">Used for project</label><input id="tkCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+      </div>
+      <div class="tknet"><span>Net gained</span><b id="tkNet">$0</b></div>
       <label for="tkDesc">Description <span class="opt">(optional)</span></label>
       <textarea id="tkDesc" maxlength="500" placeholder="What was it, how did it go?"></textarea>
       <p class="err" id="tkErr"></p>
@@ -514,7 +540,8 @@ function col(p,r){
   const list=data.items.filter(x=>x.owner===p&&x.week===week).sort((a,b)=>b.ts-a.ts);
   const wk=list.reduce((s,x)=>s+(+x.amount||0),0),rd=sumOf(x=>x.owner===p&&inR(x,r));
   const rows=list.map(x=>`<article class="item${mine?' mine':''}"${mine?` data-edit="${esc(x.id)}" tabindex="0" role="button" aria-label="Edit ${esc(x.name)}"`:''}>
-      <h3>${esc(x.name)}</h3><span class="amt">${+x.amount?'+':''}${esc(money(+x.amount||0))}</span>
+      <h3>${esc(x.name)}</h3><span class="amt">${NET(x)>0?'+':NET(x)<0?'−':''}${esc(money(Math.abs(NET(x))))}</span>
+      <span class="pc">Paid <b>${esc(money(PAID(x)))}</b> · Used <b>${esc(money(COST(x)))}</b></span>
       ${x.desc?`<p>${esc(x.desc)}</p>`:''}
       <span class="when">${esc(fmtD(new Date(x.ts),{weekday:'short',day:'numeric',month:'short'}))}</span></article>`).join('');
   return `<div class="col ${p}">
@@ -526,40 +553,52 @@ function col(p,r){
 }
 
 /* ---------- records ---------- */
+const PAID=x=>x.paid!=null?+x.paid:+x.amount||0, COST=x=>+x.cost||0, NET=x=>PAID(x)-COST(x);
+const tot=items=>({paid:items.reduce((s,x)=>s+PAID(x),0),cost:items.reduce((s,x)=>s+COST(x),0),net:items.reduce((s,x)=>s+NET(x),0),n:items.length});
 function stats(){
   const S=state(),first=data.items.length?Math.min(...data.items.map(x=>x.ts)):Date.now();
   const rounds=[];let r=roundOf(first);
   while(r.start<=S.round.start){rounds.push(r);r=roundOf(r.end.getTime())}
   const rows=rounds.map(r=>{
     const ia=data.items.filter(x=>x.owner==='a'&&inR(x,r)),ib=data.items.filter(x=>x.owner==='b'&&inR(x,r));
-    const a=ia.reduce((s,x)=>s+(+x.amount||0),0),b=ib.reduce((s,x)=>s+(+x.amount||0),0);
-    const live=r.key===S.round.key,m=held(key(r.end));
-    return{r,ia,ib,a,b,live,m,win:live||a===b?null:a>b?'a':'b'};
+    const A=tot(ia),B=tot(ib),live=r.key===S.round.key,m=held(key(r.end));
+    return{r,ia,ib,A,B,a:A.net,b:B.net,live,m,win:live||A.net===B.net?null:A.net>B.net?'a':'b'};
   });
   const done=rows.filter(x=>!x.live),wins={a:done.filter(x=>x.win==='a').length,b:done.filter(x=>x.win==='b').length};
-  const allA=sumOf(x=>x.owner==='a'),allB=sumOf(x=>x.owner==='b');
-  const best=[...data.items].sort((x,y)=>y.amount-x.amount)[0];
-  const max=Math.max(1,...rows.map(x=>Math.max(x.a,x.b)));
-  const nm=p=>esc(data.names[p]);
+  const all={a:tot(data.items.filter(x=>x.owner==='a')),b:tot(data.items.filter(x=>x.owner==='b'))};
+  const best=[...data.items].sort((x,y)=>NET(y)-NET(x))[0];
+  const max=Math.max(1,...rows.map(x=>Math.max(x.a,x.b,0)));
+  const nm=p=>esc(data.names[p]),M=v=>esc(money(v)),pct=t=>t.paid?Math.round(t.net/t.paid*100)+'%':'—';
   const tile=(l,v,c)=>`<div class="tile"${c?` style="--c:var(--${c})"`:''}><span>${l}</span><b>${v}</b></div>`;
-  const list=(items,p)=>items.length?items.sort((x,y)=>x.ts-y.ts).map(x=>`<li><span>${esc(fmtD(new Date(x.ts),{day:'numeric',month:'short'}))}</span><span>${esc(x.name)}${x.desc?`<small>${esc(x.desc)}</small>`:''}</span><b>${esc(money(+x.amount||0))}</b></li>`).join(''):`<li class="quiet">Nothing logged</li>`;
+  const sumRow=(p,t,w)=>`<tr><th scope="row" style="color:var(--${p})">${nm(p)}</th><td>${t.n}</td><td>${M(t.paid)}</td><td>${M(t.cost)}</td><td class="net">${M(t.net)}</td><td>${pct(t)}</td>${w==null?'':`<td>${w}</td>`}</tr>`;
+  const itemTable=(items,p)=>items.length?`<div class="scroll"><table class="it"><thead><tr><th>Date</th><th>Project</th><th>Paid</th><th>Costs</th><th>Net</th></tr></thead><tbody>
+      ${items.sort((x,y)=>x.ts-y.ts).map(x=>`<tr><td class="dt">${esc(fmtD(new Date(x.ts),{day:'numeric',month:'short'}))}</td><td class="pn">${esc(x.name)}${x.desc?`<small>${esc(x.desc)}</small>`:''}</td><td>${M(PAID(x))}</td><td>${M(COST(x))}</td><td class="net" style="color:var(--${p})">${M(NET(x))}</td></tr>`).join('')}
+      </tbody><tfoot><tr><td></td><td>Total</td>${(t=>`<td>${M(t.paid)}</td><td>${M(t.cost)}</td><td class="net">${M(t.net)}</td>`)(tot(items))}</tr></tfoot></table></div>`:`<p class="quiet">Nothing logged</p>`;
   $('stBody').innerHTML=`
     <div class="tiles">
       ${tile('Rounds won · '+nm('a'),wins.a,'a')}${tile('Rounds won · '+nm('b'),wins.b,'b')}
-      ${tile('All time · '+nm('a'),esc(money(allA)),'a')}${tile('All time · '+nm('b'),esc(money(allB)),'b')}
-      ${tile('Biggest single item',best?esc(money(best.amount))+`<small>${esc(best.name)} · ${nm(best.owner)}</small>`:'—')}
       ${tile('Meetings held',data.meetings.length)}
+      ${tile('Best project (net)',best?M(NET(best))+`<small>${esc(best.name)} · ${nm(best.owner)}</small>`:'—')}
+      ${tile('Paid by clients · all time',M(all.a.paid+all.b.paid))}
+      ${tile('Spent on projects · all time',M(all.a.cost+all.b.cost))}
     </div>
-    <h3 class="sth">Round by round</h3>
-    <div class="chart">${rows.slice(-12).map(x=>`<div class="cb"><div class="bars"><i style="height:${x.a/max*100}%;background:var(--a)" title="${nm('a')} ${esc(money(x.a))}"></i><i style="height:${x.b/max*100}%;background:var(--b)" title="${nm('b')} ${esc(money(x.b))}"></i></div><span>${esc(fmtD(x.r.start,{month:'short'}))}</span></div>`).join('')}</div>
-    <p class="legend"><i style="background:var(--a)"></i>${nm('a')} <i style="background:var(--b)"></i>${nm('b')} <span>Each pair is one round, meeting to meeting.</span></p>
+    <h3 class="sth">All time</h3>
+    <div class="scroll"><table class="sum"><thead><tr><th>Player</th><th>Items</th><th>Paid by clients</th><th>Used for projects</th><th>Net gained</th><th>Margin</th><th>Rounds won</th></tr></thead>
+      <tbody>${sumRow('a',all.a,wins.a)}${sumRow('b',all.b,wins.b)}</tbody></table></div>
+    <h3 class="sth">Net gained, round by round</h3>
+    <div class="chart">${rows.slice(-12).map(x=>`<div class="cb"><div class="bars"><i style="height:${Math.max(0,x.a)/max*100}%;background:var(--a)" title="${nm('a')} ${M(x.a)}"></i><i style="height:${Math.max(0,x.b)/max*100}%;background:var(--b)" title="${nm('b')} ${M(x.b)}"></i></div><span>${esc(fmtD(x.r.start,{month:'short'}))}</span></div>`).join('')}</div>
+    <p class="legend"><i style="background:var(--a)"></i>${nm('a')} <i style="background:var(--b)"></i>${nm('b')} <span>Each pair is one round, meeting to meeting. Net = paid by client minus used for project.</span></p>
     <h3 class="sth">Past records</h3>
     ${rows.slice().reverse().map(x=>`<details class="rd"${x.live?' open':''}>
       <summary><span class="rdt">${esc(short(x.r.start))} – ${esc(short(x.r.last))}</span>
-        <span class="rds"><b style="color:var(--a)">${esc(money(x.a))}</b> · <b style="color:var(--b)">${esc(money(x.b))}</b></span>
+        <span class="rds"><b style="color:var(--a)">${M(x.a)}</b> · <b style="color:var(--b)">${M(x.b)}</b> <small>net</small></span>
         <span class="badge${x.win?' w-'+x.win:''}">${x.live?(S.reviewing?'Under review':'In progress'):x.win?nm(x.win)+' won':'Tied'}</span>
         <span class="mt">${x.live?'':x.m?'✓ Meeting held':'Meeting not confirmed'}</span></summary>
-      <div class="rdb"><div><h4 style="color:var(--a)">${nm('a')}</h4><ul>${list(x.ia,'a')}</ul></div><div><h4 style="color:var(--b)">${nm('b')}</h4><ul>${list(x.ib,'b')}</ul></div></div>
+      <div class="rdin">
+        <div class="scroll"><table class="sum"><thead><tr><th>Player</th><th>Items</th><th>Paid by clients</th><th>Used for projects</th><th>Net gained</th><th>Margin</th></tr></thead>
+          <tbody>${sumRow('a',x.A)}${sumRow('b',x.B)}</tbody></table></div>
+        <div class="rdb"><div><h4 style="color:var(--a)">${nm('a')}</h4>${itemTable(x.ia,'a')}</div><div><h4 style="color:var(--b)">${nm('b')}</h4>${itemTable(x.ib,'b')}</div></div>
+      </div>
     </details>`).join('')}`;
 }
 $('statsBtn').onclick=()=>{stats();$('stats').showModal()};
@@ -572,23 +611,25 @@ function openTicket(p,id){
   tk.style.setProperty('--c',p==='a'?'var(--a)':'var(--b)');
   $('tkK').textContent=KANJI[p];$('tkWho').textContent=data.names[p];
   $('tkT').textContent=x?'Edit item':'New item';
-  $('tkName').value=x?x.name:'';$('tkAmt').value=x?x.amount:'';$('tkDesc').value=x?x.desc||'':'';
-  $('tkAmtL').textContent='Amount gained ('+data.currency+')';
+  $('tkName').value=x?x.name:'';$('tkPaid').value=x?PAID(x):'';$('tkCost').value=x&&COST(x)?COST(x):'';$('tkDesc').value=x?x.desc||'':'';
+  $('tkPaidL').textContent='Paid by client ('+data.currency+')';$('tkCostL').textContent='Used for project ('+data.currency+')';tkNetUpd();
   $('tkDel').hidden=!x;$('tkDel').textContent='Delete';$('tkDel').classList.remove('sure');$('tkErr').textContent='';
   tk.showModal();$('tkName').focus();
 }
 $('tkForm').addEventListener('submit',e=>{
   e.preventDefault();e.stopPropagation();
-  const name=$('tkName').value.trim(),amount=Math.max(0,Math.round((parseFloat($('tkAmt').value)||0)*100)/100),desc=$('tkDesc').value.trim();
+  const name=$('tkName').value.trim(),paid=num2($('tkPaid').value),cost=num2($('tkCost').value),amount=Math.round((paid-cost)*100)/100,desc=$('tkDesc').value.trim();
   if(!name){$('tkErr').textContent='Give the project a name.';return}
   const p=tkP,id=tkId||uid(),isNew=!tkId;
   const ts=week===NOW?Date.now():pk(week).getTime()+3*864e5+12*36e5;
   tk.close();
   save(`${data.names[p]}: ${isNew?'add':'edit'} "${name}"`,d=>{
     const x=d.items.find(i=>i.id===id);
-    if(x)Object.assign(x,{name,amount,desc});else d.items.push({id,owner:p,name,amount,desc,week,ts});
+    if(x)Object.assign(x,{name,paid,cost,amount,desc});else d.items.push({id,owner:p,name,paid,cost,amount,desc,week,ts});
   });
 });
+function tkNetUpd(){const n=num2($('tkPaid').value)-num2($('tkCost').value);$('tkNet').textContent=(n<0?'−':'')+money(Math.abs(n));$('tkNet').classList.toggle('neg',n<0)}
+tk.addEventListener('input',e=>{if(e.target.id==='tkPaid'||e.target.id==='tkCost')tkNetUpd()});
 tk.addEventListener('click',e=>{if(e.target.closest('[data-tkclose]'))tk.close()});
 $('tkDel').onclick=()=>{
   const b=$('tkDel');
