@@ -199,8 +199,8 @@ const sync=(t,c)=>{const s=$('sync');s.textContent=t;s.className=c||''};
   <rect width="1200" height="360" fill="url(#sk)"/>
   <circle cx="900" cy="190" r="130" fill="url(#sn)" mask="url(#cut)"/>`;
   // far layer (pale lavender), mid layer (dusty violet)
-  for(let x=-20;x<1220;){const w=30+r()*50,h=110+r()*120;g+=`<rect x="${x}" y="${360-h}" width="${w}" height="${h}" fill="#b2a5dc" opacity=".75"/>`;x+=w+2}
-  for(let x=-20;x<1220;){const w=36+r()*60,h=80+r()*100;g+=`<rect x="${x}" y="${360-h}" width="${w}" height="${h}" fill="#7d6fbf"/>`;
+  for(let x=-20;x<1220;){const w=30+r()*50,h=(x<480?70:110)+r()*(x<480?50:120);g+=`<rect x="${x}" y="${360-h}" width="${w}" height="${h}" fill="#b2a5dc" opacity=".75"/>`;x+=w+2}
+  for(let x=-20;x<1220;){const w=36+r()*60,h=(x<480?50:80)+r()*(x<480?50:100);g+=`<rect x="${x}" y="${360-h}" width="${w}" height="${h}" fill="#7d6fbf"/>`;
     if(r()>.7)g+=`<rect x="${x+w/2-1}" y="${360-h-18}" width="2" height="18" fill="#7d6fbf"/><circle cx="${x+w/2}" cy="${360-h-19}" r="2.5" fill="#ff5a36"/>`;x+=w+3}
   // near layer, deep indigo with lit windows
   for(let x=-10;x<1220;){const w=46+r()*70,h=40+r()*90;g+=`<rect x="${x}" y="${360-h}" width="${w}" height="${h}" fill="${IND}"/>`;
@@ -208,12 +208,12 @@ const sync=(t,c)=>{const s=$('sync');s.textContent=t;s.className=c||''};
     x+=w+3}
   // utility pole and power lines
   g+=`<rect x="560" y="40" width="7" height="320" fill="${IND}"/><rect x="536" y="70" width="56" height="5" fill="${IND}"/><rect x="542" y="96" width="44" height="4" fill="${IND}"/>`;
-  [[72,0],[72,14],[98,26]].forEach(([y,d])=>{g+=`<path d="M-20,${y+40+d} Q270,${y+90+d} 538,${y}" stroke="${IND}" stroke-width="1.4" fill="none" opacity=".8"/><path d="M590,${y} Q900,${y+70+d} 1220,${y+24+d}" stroke="${IND}" stroke-width="1.4" fill="none" opacity=".8"/>`});
+  [[72,0],[72,14],[98,26]].forEach(([y,d])=>{g+=`<path d="M430,${y+60+d} Q480,${y+30+d} 538,${y}" stroke="${IND}" stroke-width="1.4" fill="none" opacity=".8"/><path d="M590,${y} Q900,${y+70+d} 1220,${y+24+d}" stroke="${IND}" stroke-width="1.4" fill="none" opacity=".8"/>`});
   // vertical neon signs on the dark buildings
   const sign=(x,y,ch,c)=>`<rect x="${x}" y="${y}" width="36" height="${ch.length*36+12}" rx="2" fill="${IND}" stroke="${c}" stroke-width="2"/>`+[...ch].map((k,i)=>`<text x="${x+18}" y="${y+36+i*36}" text-anchor="middle" font-family="Zen Kaku Gothic New" font-weight="700" font-size="26" fill="${c}" style="filter:drop-shadow(0 0 4px ${c})">${k}</text>`).join('');
   g+=sign(640,196,'誇り','#ff6fae')+sign(700,176,'喜び','#5ff0e4');
   // a few birds
-  [[300,70],[322,58],[340,76]].forEach(([x,y])=>g+=`<path d="M${x-7},${y} q7,-6 7,0 q0,-6 7,0" stroke="${IND}" stroke-width="1.5" fill="none"/>`);
+  [[760,60],[782,48],[800,66]].forEach(([x,y])=>g+=`<path d="M${x-7},${y} q7,-6 7,0 q0,-6 7,0" stroke="${IND}" stroke-width="1.5" fill="none"/>`);
   $('art').setAttribute('viewBox','0 0 1200 360');
   $('art').innerHTML=g;
 })();
