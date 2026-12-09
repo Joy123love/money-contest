@@ -63,7 +63,8 @@ h1{font-size:clamp(38px,6vw,64px);font-weight:700;color:var(--ink)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding-block:24px 44px}
 .col{padding:22px 22px 26px;background:var(--w);border:2px solid var(--ink);border-radius:4px;box-shadow:6px 6px 0 var(--c)}
 .col.a{--c:var(--a);--w:var(--aw)}.col.b{--c:var(--b);--w:var(--bw)}
-.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.head .name{flex:1 1 160px}
 .name{font-family:"Chakra Petch";font-weight:700;font-size:clamp(26px,3.4vw,36px);background:transparent;border:1.5px solid transparent;padding:2px 6px;margin-left:-7px;color:var(--c);min-height:48px}
 .name:hover:not(:disabled){border-color:color-mix(in srgb,var(--c) 40%,transparent)}
 .name:focus{border-color:var(--c);background:var(--bg2)}
@@ -113,7 +114,7 @@ dialog h2{font-size:28px}
 dialog label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .err{color:#c0262d;font-size:14px;min-height:1.4em;margin:10px 0 0}
 .drow{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
-.enter{min-height:36px;font-size:14px;padding:0 12px;white-space:nowrap;margin-left:auto;border-color:var(--c);color:var(--c);background:transparent}
+.enter{min-height:36px;font-size:14px;padding:0 12px;white-space:nowrap;margin-left:auto;flex:none;border-color:var(--c);color:var(--c);background:transparent}
 
 @media(max-width:760px){
   .cols{grid-template-columns:minmax(0,1fr);gap:26px}
