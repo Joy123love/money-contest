@@ -220,7 +220,10 @@ dialog.wallet-d{width:min(1000px,calc(100vw - 32px));max-height:min(90vh,940px);
 .bn{font-weight:600;overflow-wrap:anywhere}
 .bt{height:12px;background:var(--bg);border:1.5px solid var(--ink);border-radius:2px;overflow:hidden}
 .bt i{display:block;height:100%;background:var(--b)}
-.brow.over .bt i{background:var(--sun)}.brow.over .bv{color:var(--sun)}
+.brow.over .bt i{background:var(--sun)}
+.brow.sav .bt i{background:repeating-linear-gradient(45deg,var(--b) 0 6px,color-mix(in srgb,var(--b) 70%,#fff) 6px 9px)}
+.hs{font-family:"Zen Kaku Gothic New";font-size:14px;font-weight:400;color:var(--mute);margin-left:8px}
+.sp .cat.sv{background:var(--bg);color:var(--mute)}.brow.over .bv{color:var(--sun)}
 .bv{font-family:"Chakra Petch";font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .bv small{font-family:"Zen Kaku Gothic New";font-weight:400;color:var(--mute);font-size:13px}
 .lim{width:6em;min-height:36px;padding:4px 8px;font-size:15px}
@@ -671,30 +674,29 @@ function wSave(fn){
     try{await call('/wallet/save',{token:sess.token,wallet:snap});$('wSync').textContent='Saved privately'}
     catch(e){$('wSync').textContent='Not saved: '+e.message}});
 }
+const isSav=c=>/^sav(e|es|ing|ings)$/i.test(String(c||'').trim());
 function drawWallet(){
   if(!wal)return;const m=wMonth,cur=m===todayKey().slice(0,7);
   $('wMonth').textContent=monthName(m);$('wNext').disabled=m>=todayKey().slice(0,7);
   const inc=wal.income.filter(x=>x.month===m),sp=wal.spend.filter(x=>x.date.slice(0,7)===m);
-  const I=inc.reduce((s,x)=>s+x.amount,0),S=sp.reduce((s,x)=>s+x.amount,0),L=I-S;
-  const B=wal.budgets.reduce((s,x)=>s+x.limit,0);
-  const dLeft=cur?daysIn(m)-new Date().getDate()+1:0,perDay=cur&&dLeft?Math.max(0,L)/dLeft:0;
-  const todayS=sp.filter(x=>x.date===todayKey()).reduce((s,x)=>s+x.amount,0);
-  const tile=(l,v,sub,cls)=>`<div class="tile ${cls||''}"><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+  // savings are money put aside, not spending: kept out of spending totals and the daily list
+  const spOnly=sp.filter(x=>!isSav(x.cat)),sv=sp.filter(x=>isSav(x.cat));
+  const S=spOnly.reduce((s,x)=>s+x.amount,0),SV=sv.reduce((s,x)=>s+x.amount,0);
   const byCat={};sp.forEach(x=>byCat[x.cat]=(byCat[x.cat]||0)+x.amount);
   const cats=wal.budgets.map(b=>b.name);Object.keys(byCat).forEach(c=>{if(!cats.includes(c))cats.push(c)});
-  const budRows=cats.map(c=>{const b=wal.budgets.find(x=>x.name===c),s=byCat[c]||0,lim=b?b.limit:0,pc=lim?Math.min(100,s/lim*100):(s?100:0),over=lim&&s>lim;
-    return `<div class="brow${over?' over':''}"><span class="bn">${esc(c)}</span>
+  const budRows=cats.map(c=>{const b=wal.budgets.find(x=>x.name===c),s=byCat[c]||0,lim=b?b.limit:0,pc=lim?Math.min(100,s/lim*100):(s?100:0),sav=isSav(c),over=!sav&&lim&&s>lim;
+    return `<div class="brow${over?' over':''}${sav?' sav':''}"><span class="bn">${esc(c)}</span>
       <div class="bt"><i style="width:${pc}%"></i></div>
-      <span class="bv">${esc(money(s))}${b?` <small>of</small> <input class="lim" type="number" min="0" step="1" value="${b.limit||''}" placeholder="limit" data-lim="${esc(b.id)}" aria-label="Monthly limit for ${esc(c)}">`:' <small>no budget</small>'}</span>
+      <span class="bv">${esc(money(s))}${b?` <small>${sav?'saved of':'of'}</small> <input class="lim" type="number" min="0" step="1" value="${b.limit||''}" placeholder="limit" data-lim="${esc(b.id)}" aria-label="Monthly limit for ${esc(c)}">`:' <small>no budget</small>'}</span>
       ${b?`<button class="x" data-delb="${esc(b.id)}" aria-label="Remove ${esc(c)}">×</button>`:'<span></span>'}</div>`}).join('');
-  const days={};sp.forEach(x=>(days[x.date]=days[x.date]||[]).push(x));
+  const days={};spOnly.forEach(x=>(days[x.date]=days[x.date]||[]).push(x));
   const log=Object.keys(days).sort().reverse().map(d=>{const list=days[d].sort((a,b)=>b.ts-a.ts),tot=list.reduce((s,x)=>s+x.amount,0);
     return `<div class="day"><div class="dh"><b>${esc(fmtD(pk(d),{weekday:'short',day:'numeric',month:'short'}))}</b><span>${esc(money(tot))}</span></div>
       ${list.map(x=>`<div class="sp"><span class="cat">${esc(x.cat)}</span><span class="nt">${esc(x.note)}</span><b>${esc(money(x.amount))}</b><button class="x" data-dels="${esc(x.id)}" aria-label="Delete">×</button></div>`).join('')}</div>`}).join('');
   const prevInc=wal.income.filter(x=>x.month===shiftMonth(m,-1));
   $('wBody').innerHTML=`
     <form class="qadd" id="wSpend">
-      <h3>Add spending</h3>
+      <h3>Add spending or savings</h3>
       <div class="qrow">
         <input id="wsAmt" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Amount" required aria-label="Amount">
         <select id="wsCat" aria-label="Category">${(cats.length?cats:['Other']).map(c=>`<option>${esc(c)}</option>`).join('')}</select>
@@ -715,8 +717,12 @@ function drawWallet(){
         <form class="mini" id="wInc"><input id="wiSrc" maxlength="40" placeholder="Source, e.g. Salary" required aria-label="Income source"><input id="wiAmt" type="number" min="0" step="0.01" placeholder="Amount" required aria-label="Income amount"><button>Add</button></form>
       </section>
     </div>
-    <h3 class="sth">Daily spending</h3>
-    ${log||'<p class="quiet">Nothing spent this month yet.</p>'}`;
+    <div class="wcols">
+      <section><h3 class="sth">Daily spending <small class="hs">${esc(money(S))} this month</small></h3>
+        ${log||'<p class="quiet">Nothing spent this month yet.</p>'}</section>
+      <section><h3 class="sth">Savings <small class="hs">${esc(money(SV))} put aside</small></h3>
+        ${sv.sort((a,b)=>b.ts-a.ts).map(x=>`<div class="sp"><span class="cat sv">${esc(fmtD(pk(x.date),{day:'numeric',month:'short'}))}</span><span class="nt">${esc(x.note||x.cat)}</span><b>${esc(money(x.amount))}</b><button class="x" data-dels="${esc(x.id)}" aria-label="Delete">×</button></div>`).join('')||'<p class="quiet">Nothing saved this month yet. Add an entry under the Savings category.</p>'}</section>
+    </div>`;
 }
 wv.addEventListener('submit',e=>{
   e.preventDefault();e.stopPropagation();const id=uid();
