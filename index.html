@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kasegi 稼ぎ</title>
-<meta name="description" content="A two-person side-hustle duel. Each week, both players log ventures and signal their progress.">
+<meta name="description" content="A two-person side-hustle duel. Each week, both players log what they earned; they meet on the first Sunday of every month.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -116,6 +116,42 @@ dialog label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .drow{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 .enter{min-height:36px;font-size:14px;padding:0 12px;white-space:nowrap;margin-left:auto;flex:none;border-color:var(--c);color:var(--c);background:transparent}
 
+/* items */
+.add{width:100%;min-height:54px;margin-bottom:14px;border:2px dashed var(--c);background:var(--bg2);color:var(--c);font-weight:700;font-size:17px}
+.add:hover:not(:disabled){box-shadow:4px 4px 0 var(--c);border-style:solid}
+.item{background:var(--bg2);border:1.5px solid var(--ink);border-radius:3px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+.item h3{font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.item .amt{font-family:"Chakra Petch";font-weight:700;color:var(--c);font-size:20px;white-space:nowrap;text-align:right}
+.item p{grid-column:1/-1;margin:4px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.item .when{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:4px}
+.item.mine{cursor:pointer;transition:transform .12s,box-shadow .12s}
+.item.mine:hover,.item.mine:focus-visible{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--c)}
+
+/* meeting */
+.meet{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 22px;align-items:center;background:var(--ink);color:#fff;border-radius:4px;padding:18px 22px;margin-top:26px}
+.meet .k{font-size:30px;font-weight:700;color:var(--hi);line-height:1}
+.meet h2{font-size:22px;font-weight:600}
+.meet .d{color:#cfc8e6;font-size:15px;margin-top:4px}
+.meet .d b{color:#fff;font-weight:600}
+#mtWhen{background:#2b2550;color:var(--hi);padding:2px 8px;border-radius:2px;font-weight:700;white-space:nowrap;margin-left:6px}
+#mtWhen.now{background:var(--hi);color:var(--ink)}
+.since{text-align:right;font-size:14px;color:#cfc8e6;line-height:1.5}
+.since b{font-family:"Chakra Petch";font-size:18px;color:#fff;white-space:nowrap}
+
+/* ticket dialog */
+dialog.ticket{padding:0;width:min(520px,calc(100vw - 32px));box-shadow:8px 8px 0 var(--c);overflow:hidden}
+#tkForm{display:grid;grid-template-columns:76px minmax(0,1fr)}
+.stub{background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px 0;position:relative;border-right:2px dashed var(--bg2)}
+.stub span{font-size:36px;font-weight:700;line-height:1}
+.stub small{writing-mode:vertical-rl;font-family:"Chakra Petch";font-weight:600;font-size:15px;letter-spacing:.06em}
+.stub::before,.stub::after{content:"";position:absolute;right:-11px;width:20px;height:20px;border-radius:50%;background:rgba(29,24,56,.55)}
+.stub::before{top:-10px}.stub::after{bottom:-10px}
+.tbody{padding:22px 22px 18px}
+.tbody .opt{font-weight:400;color:var(--mute)}
+#tkDel{margin-right:auto;color:var(--mute);border-color:var(--line)}
+#tkDel.sure{color:#fff;background:var(--sun);border-color:var(--sun)}
+@media(max-width:760px){.meet{grid-template-columns:auto minmax(0,1fr)}.since{grid-column:1/-1;text-align:left}#tkForm{grid-template-columns:56px minmax(0,1fr)}.stub span{font-size:28px}}
+
 @media(max-width:760px){
   .cols{grid-template-columns:minmax(0,1fr);gap:26px}
   .col{padding-inline:16px}
@@ -151,6 +187,11 @@ dialog label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
     </div>
     <div class="bar"><i class="ba" id="barA" style="width:50%"></i><i class="bb" id="barB" style="width:50%"></i></div>
     <p class="verdict" id="verdict"><span>Even. Nobody has drawn first blood.</span></p>
+    <div class="meet" aria-label="Monthly meeting">
+      <span class="k">会議</span>
+      <div><h2>Monthly meeting</h2><div class="d">First Sunday of every month. Next: <b id="mtDate">…</b><span id="mtWhen"></span></div></div>
+      <div class="since">Since the last one (<span id="mtPrev"></span>)<br><span id="mtA">Proud</span> <b id="mtAv">$0</b> · <span id="mtB">TrueJoy</span> <b id="mtBv">$0</b></div>
+    </div>
   </section>
 
   <section class="wrap cols" id="cols"></section>
@@ -197,6 +238,23 @@ dialog label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
   </form>
 </dialog>
 
+<dialog id="ticket" class="ticket" aria-labelledby="tkT">
+  <form id="tkForm">
+    <div class="stub" aria-hidden="true"><span id="tkK">誇</span><small id="tkWho">Proud</small></div>
+    <div class="tbody">
+      <h2 id="tkT">New item</h2>
+      <label for="tkName">Project name</label>
+      <input id="tkName" maxlength="60" required placeholder="e.g. Sold old trainers">
+      <label for="tkAmt" id="tkAmtL">Amount gained</label>
+      <input id="tkAmt" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="0.00">
+      <label for="tkDesc">Description <span class="opt">(optional)</span></label>
+      <textarea id="tkDesc" maxlength="500" placeholder="What was it, how did it go?"></textarea>
+      <p class="err" id="tkErr"></p>
+      <div class="drow"><button type="button" id="tkDel" hidden>Delete</button><button type="button" data-tkclose>Cancel</button><button class="go" style="--c:var(--ink)">Save</button></div>
+    </div>
+  </form>
+</dialog>
+
 <script>
 {
 const OWNER='Joy123love',REPO='money-contest',FILE='data.json',BRANCH='main';
@@ -215,7 +273,7 @@ const enc=s=>{const b=new TextEncoder().encode(s);let x='';b.forEach(c=>x+=Strin
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
 const NOW=key(monday(new Date()));
 const KANJI={a:'誇',b:'喜'};
-let week=NOW,sha=null,data={names:{a:'Proud',b:'TrueJoy'},currency:'$',projects:[],updates:[]};
+let week=NOW,sha=null,data={names:{a:'Proud',b:'TrueJoy'},currency:'$',items:[]};
 const WORKER="https://kasegi.kasegi-worker.workers.dev";
 let sess=null;try{sess=JSON.parse(ls.get("kasegi-session")||"null")}catch(e){}
 const canEdit=p=>!!(sess&&!sess.mustChange&&(p==null||sess.player===p));
@@ -254,7 +312,7 @@ const sync=(t,c)=>{const s=$('sync');s.textContent=t;s.className=c||''};
 })();
 
 /* ---------- data: read via relay, fall back to GitHub ---------- */
-const norm=d=>({names:{a:"Proud",b:"TrueJoy"},currency:"$",projects:[],updates:[],...d});
+const norm=d=>({names:{a:"Proud",b:"TrueJoy"},currency:"$",items:[],...d});
 async function load(){
   try{const r=await fetch(WORKER+"/data",{cache:"no-store"});if(!r.ok)throw 0;data=norm((await r.json()).data);return}catch(e){}
   const r=await fetch(API+"?ref="+BRANCH+"&t="+Date.now(),{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
@@ -287,81 +345,101 @@ async function refresh(){
 }
 
 /* ---------- render ---------- */
-const sumOf=f=>data.updates.filter(f).reduce((s,u)=>s+(+u.amount||0),0);
+const sumOf=f=>data.items.filter(f).reduce((s,x)=>s+(+x.amount||0),0);
+const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const firstSun=(y,m)=>{const d=new Date(y,m,1);d.setDate(1+(7-d.getDay())%7);return d};
+function meeting(){
+  const t=day0(new Date());
+  let next=firstSun(t.getFullYear(),t.getMonth());
+  if(next<t)next=firstSun(t.getFullYear(),t.getMonth()+1);
+  let prev=firstSun(t.getFullYear(),t.getMonth());
+  if(prev>=t)prev=firstSun(t.getFullYear(),t.getMonth()-1);
+  const n=Math.round((next-t)/864e5);
+  $('mtDate').textContent=fmtD(next,{weekday:'long',day:'numeric',month:'long'});
+  $('mtWhen').textContent=n===0?'Today':n===1?'Tomorrow':'in '+n+' days';
+  $('mtWhen').classList.toggle('now',n<=1);
+  const since=prev.getTime();
+  $('mtPrev').textContent=fmtD(prev,{day:'numeric',month:'short'});
+  $('mtA').textContent=data.names.a;$('mtB').textContent=data.names.b;
+  $('mtAv').textContent=money(sumOf(x=>x.owner==='a'&&x.ts>=since));
+  $('mtBv').textContent=money(sumOf(x=>x.owner==='b'&&x.ts>=since));
+}
 function render(){
   const d=pk(week),end=new Date(d);end.setDate(end.getDate()+6);
   $('cycleLabel').innerHTML=`Week ${isoWeek(d)}<small>${esc(fmtD(d,{day:'numeric',month:'short'}))} – ${esc(fmtD(end,{day:'numeric',month:'short'}))}</small>`;
   $('now').hidden=week===NOW;$('next').disabled=week>=NOW;
-  $("cur").value=data.currency;$("cur").disabled=!canEdit();
-  $("me").textContent=sess?"As "+(data.names[sess.player]||sess.player):"";
-  $("keyBtn").hidden=!!sess;$("pwBtn").hidden=!sess;$("outBtn").hidden=!sess;
-  const owner=id=>(data.projects.find(p=>p.id===id)||{}).owner;
-  const A=sumOf(u=>owner(u.project)==='a'),B=sumOf(u=>owner(u.project)==='b');
+  $('cur').value=data.currency;$('cur').disabled=!canEdit();
+  $('me').textContent=sess?'As '+(data.names[sess.player]||sess.player):'';
+  $('keyBtn').hidden=!!sess;$('pwBtn').hidden=!sess;$('outBtn').hidden=!sess;
+  const A=sumOf(x=>x.owner==='a'),B=sumOf(x=>x.owner==='b');
   $('tnA').textContent=data.names.a+' · harvest';$('tnB').textContent=data.names.b+' · harvest';
   $('totA').textContent=money(A);$('totB').textContent=money(B);
   const pa=A+B?A/(A+B)*100:50;$('barA').style.width=pa+'%';$('barB').style.width=(100-pa)+'%';
-  const gap=Math.abs(A-B);
-  $('verdict').innerHTML=`<span>${esc(A===B?'Even. Nobody has drawn first blood.':`${A>B?data.names.a:data.names.b} leads by ${money(gap)}.`)}</span>`;
+  $('verdict').innerHTML=`<span>${esc(A===B?'Even. Nobody has drawn first blood.':`${A>B?data.names.a:data.names.b} leads by ${money(Math.abs(A-B))}.`)}</span>`;
+  meeting();
   $('cols').innerHTML=['a','b'].map(col).join('');
 }
 function col(p){
-  const mine=data.projects.filter(x=>x.owner===p&&x.week<=week).sort((x,y)=>(x.status==='done')-(y.status==='done')||x.created-y.created);
-  const wk=sumOf(u=>u.week===week&&mine.some(m=>m.id===u.project));
-  const all=sumOf(u=>mine.some(m=>m.id===u.project));
-  const ro=canEdit(p)?'':' disabled';
-  const vs=mine.map(v=>{
-    const ups=data.updates.filter(u=>u.project===v.id&&u.week===week).sort((a,b)=>a.ts-b.ts);
-    const tot=sumOf(u=>u.project===v.id);
-    return `<article class="venture ${v.status==='done'?'done':''}">
-      <div class="vt"><h3>${esc(v.name)}</h3><span class="sum">${esc(money(tot))}</span></div>
-      <div class="vmeta">
-        <button class="pill st-${esc(v.status)}" data-act="status" data-id="${esc(v.id)}"${ro}>${v.status==='active'?'● Running':v.status==='paused'?'❚❚ Paused':'✓ Finished'}</button>
-        <button class="pill" data-act="rename" data-id="${esc(v.id)}"${ro}>Rename</button>
-        <button class="pill" data-act="delv" data-id="${esc(v.id)}"${ro}>Drop</button>
-      </div>
-      ${ups.length?`<ul class="sig">${ups.map(u=>`<li><span class="d">${esc(fmtD(new Date(u.ts),{weekday:'short'}))}</span><span class="t">${esc(u.text)}</span><span>${+u.amount?`<span class="m">+${esc(money(+u.amount))}</span>`:''}<button class="x" data-act="delu" data-id="${esc(u.id)}" aria-label="Delete signal"${ro}>×</button></span></li>`).join('')}</ul>`:'<p class="quiet">No signal this week.</p>'}
-      ${v.status!=='done'?`<form class="sigform" data-form="sig" data-id="${esc(v.id)}">
-        <input name="t" placeholder="What moved?" maxlength="500" required aria-label="Progress note"${ro}>
-        <input name="m" type="number" min="0" step="0.01" placeholder="${esc(data.currency)} earned" aria-label="Amount earned"${ro}>
-        <button class="go"${ro}>Signal</button></form>`:''}
-    </article>`}).join('');
+  const mine=canEdit(p),ro=mine?'':' disabled';
+  const list=data.items.filter(x=>x.owner===p&&x.week===week).sort((a,b)=>b.ts-a.ts);
+  const wk=list.reduce((s,x)=>s+(+x.amount||0),0),all=sumOf(x=>x.owner===p);
+  const rows=list.map(x=>`<article class="item${mine?' mine':''}"${mine?` data-edit="${esc(x.id)}" tabindex="0" role="button" aria-label="Edit ${esc(x.name)}"`:''}>
+      <h3>${esc(x.name)}</h3><span class="amt">${+x.amount?'+':''}${esc(money(+x.amount||0))}</span>
+      ${x.desc?`<p>${esc(x.desc)}</p>`:''}
+      <span class="when">${esc(fmtD(new Date(x.ts),{weekday:'short',day:'numeric',month:'short'}))}</span></article>`).join('');
   return `<div class="col ${p}">
     <div class="head"><input class="name" data-name="${p}" value="${esc(data.names[p])}" maxlength="24" aria-label="Player name"${ro}>${sess?'':`<button class="enter" data-enter="${p}">Enter as ${esc(data.names[p])}</button>`}<span class="kanji">${KANJI[p]}</span></div>
-    <div class="sub"><span>This week <b>${esc(money(wk))}</b></span><span>All time <b>${esc(money(all))}</b></span><span>Ventures <b>${mine.filter(m=>m.status!=='done').length}</b></span></div>
-    ${vs||`<p class="quiet" style="margin-bottom:14px">No ventures yet. Start one below.</p>`}
-    <form class="newv" data-form="venture" data-p="${p}">
-      <input name="n" placeholder="New venture, e.g. Vintage reselling" maxlength="60" required aria-label="New venture name"${ro}>
-      <button class="go"${ro}>Begin</button></form>
+    <div class="sub"><span>This week <b>${esc(money(wk))}</b></span><span>All time <b>${esc(money(all))}</b></span><span>Items <b>${list.length}</b></span></div>
+    ${mine?`<button class="add" data-add="${p}">+ Add item</button>`:''}
+    ${rows||`<p class="quiet">Nothing logged this week.</p>`}
   </div>`;
 }
+
+/* ---------- ticket ---------- */
+const tk=$('ticket');let tkP=null,tkId=null;
+function openTicket(p,id){
+  tkP=p;tkId=id||null;const x=id&&data.items.find(i=>i.id===id);
+  tk.style.setProperty('--c',p==='a'?'var(--a)':'var(--b)');
+  $('tkK').textContent=KANJI[p];$('tkWho').textContent=data.names[p];
+  $('tkT').textContent=x?'Edit item':'New item';
+  $('tkName').value=x?x.name:'';$('tkAmt').value=x?x.amount:'';$('tkDesc').value=x?x.desc||'':'';
+  $('tkAmtL').textContent='Amount gained ('+data.currency+')';
+  $('tkDel').hidden=!x;$('tkDel').textContent='Delete';$('tkDel').classList.remove('sure');$('tkErr').textContent='';
+  tk.showModal();$('tkName').focus();
+}
+$('tkForm').addEventListener('submit',e=>{
+  e.preventDefault();e.stopPropagation();
+  const name=$('tkName').value.trim(),amount=Math.max(0,Math.round((parseFloat($('tkAmt').value)||0)*100)/100),desc=$('tkDesc').value.trim();
+  if(!name){$('tkErr').textContent='Give the project a name.';return}
+  const p=tkP,id=tkId||uid(),isNew=!tkId;
+  const ts=week===NOW?Date.now():pk(week).getTime()+3*864e5+12*36e5;
+  tk.close();
+  save(`${data.names[p]}: ${isNew?'add':'edit'} "${name}"`,d=>{
+    const x=d.items.find(i=>i.id===id);
+    if(x)Object.assign(x,{name,amount,desc});else d.items.push({id,owner:p,name,amount,desc,week,ts});
+  });
+});
+tk.addEventListener('click',e=>{if(e.target.closest('[data-tkclose]'))tk.close()});
+$('tkDel').onclick=()=>{
+  const b=$('tkDel');
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Sure? Delete';return}
+  const id=tkId;tk.close();save('Delete item',d=>{d.items=d.items.filter(i=>i.id!==id)});
+};
 
 /* ---------- events ---------- */
 const shift=n=>{const d=pk(week);d.setDate(d.getDate()+7*n);week=key(d);render()};
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('now').onclick=()=>{week=NOW;render()};
-document.addEventListener('submit',e=>{
-  const f=e.target;if(!f.dataset.form)return;e.preventDefault();
-  if(f.dataset.form==='venture'){const n=f.n.value.trim();if(!n)return;const id=uid(),p=f.dataset.p;
-    save(`${data.names[p]}: new venture "${n}"`,d=>{if(!d.projects.some(x=>x.id===id))d.projects.push({id,owner:p,name:n,status:'active',week,created:Date.now()})})}
-  if(f.dataset.form==='sig'){const t=f.t.value.trim(),m=Math.max(0,parseFloat(f.m.value)||0);if(!t)return;const id=uid(),pid=f.dataset.id,ts=Date.now();
-    const w=week===NOW?key(monday(new Date())):week;
-    save(`Signal on venture ${pid}`,d=>{if(!d.updates.some(x=>x.id===id))d.updates.push({id,project:pid,week:w,text:t,amount:m,ts})})}
-});
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,act=b.dataset.act;
-  if(act==='status')return save('Venture status',d=>{const v=d.projects.find(x=>x.id===id);if(v)v.status={active:'paused',paused:'done',done:'active'}[v.status]||'active'});
-  if(act==='rename'){const card=b.closest('.venture'),h=card.querySelector('h3'),v=data.projects.find(x=>x.id===id);if(!v)return;
-    h.innerHTML=`<input value="${esc(v.name)}" maxlength="60" aria-label="Venture name">`;const i=h.firstChild;i.focus();i.select();
-    const done=()=>{const n=i.value.trim();if(n&&n!==v.name)save('Rename venture',d=>{const x=d.projects.find(y=>y.id===id);if(x)x.name=n});else render()};
-    i.onkeydown=k=>{if(k.key==='Enter')i.blur();if(k.key==='Escape'){i.onblur=null;render()}};i.onblur=done;return}
-  if(!b.classList.contains('sure')){const t=b.textContent;b.classList.add('sure');b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent=t}},3000);return}
-  if(act==='delv')save('Drop venture',d=>{d.projects=d.projects.filter(x=>x.id!==id);d.updates=d.updates.filter(u=>u.project!==id)});
-  if(act==='delu')save('Delete signal',d=>{d.updates=d.updates.filter(u=>u.id!==id)});
+  const a=e.target.closest('[data-add]');if(a)return openTicket(a.dataset.add);
+  const it=e.target.closest('[data-edit]');if(it){const x=data.items.find(i=>i.id===it.dataset.edit);if(x)openTicket(x.owner,x.id)}
 });
+document.addEventListener('keydown',e=>{const it=e.target.closest&&e.target.closest('[data-edit]');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();it.click()}});
 document.addEventListener('change',e=>{
   const n=e.target.dataset?.name;
   if(n){const v=e.target.value.trim();if(v&&v!==data.names[n])save('Rename player',d=>{d.names[n]=v});else render()}
 });
 $('cur').onchange=e=>{const c=e.target.value;save('Currency',d=>{d.currency=c})};
+
 /* ---------- login ---------- */
 const gate=$("gate");
 const openGate=p=>{$("loginForm").hidden=false;$("pwForm").hidden=true;$("lgErr").textContent="";

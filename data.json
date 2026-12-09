@@ -4,15 +4,15 @@
     "b": "TrueJoy"
   },
   "currency": "$",
-  "projects": [
+  "items": [
     {
       "id": "mxg3mp0tjn2v5",
       "owner": "a",
       "name": "Vintage reselling",
-      "status": "active",
+      "amount": 0,
+      "desc": "",
       "week": "2026-12-07",
-      "created": 1796818983725
+      "ts": 1796818983725
     }
-  ],
-  "updates": []
+  ]
 }

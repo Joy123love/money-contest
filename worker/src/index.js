@@ -84,18 +84,13 @@ const str = (v, n) => String(v ?? '').slice(0, n);
 const num = v => Math.max(0, Math.min(1e7, Math.round((+v || 0) * 100) / 100));
 const CURS = ['£', '$', '€', '¥', 'R', '₦', '₹'];
 function merge(cur, next, p) {
-  const out = { names: { a: 'Proud', b: 'TrueJoy', ...(cur.names || {}) }, currency: cur.currency || '$', projects: cur.projects || [], updates: cur.updates || [] };
+  const out = { names: { a: "Proud", b: "TrueJoy", ...(cur.names || {}) }, currency: cur.currency || "$", items: Array.isArray(cur.items) ? cur.items : [] };
   if (next.names && next.names[p]) out.names[p] = str(next.names[p], 24).trim() || out.names[p];
   if (CURS.includes(next.currency)) out.currency = next.currency;
-  const mineOld = new Set(out.projects.filter(x => x.owner === p).map(x => x.id));
-  const foreignIds = new Set(out.projects.filter(x => x.owner !== p).map(x => x.id));
-  const mineNew = (Array.isArray(next.projects) ? next.projects : []).filter(x => x && x.owner === p && !foreignIds.has(x.id)).slice(0, 200)
-    .map(x => ({ id: str(x.id, 40), owner: p, name: str(x.name, 60), status: ['active', 'paused', 'done'].includes(x.status) ? x.status : 'active', week: str(x.week, 10), created: +x.created || Date.now() }));
-  const newIds = new Set(mineNew.map(x => x.id));
-  out.projects = out.projects.filter(x => x.owner !== p).concat(mineNew);
-  const myUpdates = (Array.isArray(next.updates) ? next.updates : []).filter(u => u && newIds.has(u.project)).slice(0, 5000)
-    .map(u => ({ id: str(u.id, 40), project: str(u.project, 40), week: str(u.week, 10), text: str(u.text, 500), amount: num(u.amount), ts: +u.ts || Date.now() }));
-  out.updates = out.updates.filter(u => !mineOld.has(u.project) && !newIds.has(u.project)).concat(myUpdates);
+  const foreign = new Set(out.items.filter(x => x.owner !== p).map(x => x.id));
+  const mine = (Array.isArray(next.items) ? next.items : []).filter(x => x && x.owner === p && !foreign.has(x.id)).slice(0, 3000)
+    .map(x => ({ id: str(x.id, 40), owner: p, name: str(x.name, 60).trim() || "Untitled", amount: num(x.amount), desc: str(x.desc, 500), week: str(x.week, 10), ts: +x.ts || Date.now() }));
+  out.items = out.items.filter(x => x.owner !== p).concat(mine);
   return out;
 }
 
