@@ -164,14 +164,14 @@ dialog.ticket{padding:0;width:min(520px,calc(100vw - 32px));box-shadow:8px 8px 0
 dialog.stats-d{width:min(980px,calc(100vw - 32px));max-height:min(88vh,900px);overflow:auto;padding:0}
 .sthead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;border-bottom:2px solid var(--ink);position:sticky;top:0;background:var(--bg2);z-index:1}
 #stBody{padding:20px 22px 26px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tile{border:1.5px solid var(--ink);border-radius:3px;padding:12px 14px;background:var(--bg);border-top:4px solid var(--c,var(--ink))}
 .tile span{display:block;font-size:13px;color:var(--mute)}
 .tile b{font-family:"Chakra Petch";font-size:26px;color:var(--c,var(--ink));display:block;line-height:1.15}
 .tile small{display:block;font-family:"Zen Kaku Gothic New";font-size:13px;color:var(--mute);font-weight:400}
 .sth{font-size:20px;margin:24px 0 10px}
-.chart{display:flex;align-items:flex-end;gap:10px;height:180px;border-bottom:2px solid var(--ink);padding-top:8px;overflow-x:auto}
-.cb{flex:1 0 44px;display:flex;flex-direction:column;align-items:center;height:100%}
+.chart{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:180px;border-bottom:2px solid var(--ink);padding-top:8px;overflow-x:auto}
+.cb{flex:0 1 80px;min-width:44px;display:flex;flex-direction:column;align-items:center;height:100%}
 .bars{flex:1;display:flex;align-items:flex-end;gap:3px;width:100%;justify-content:center}
 .bars i{width:min(20px,45%);min-height:2px;border:1px solid var(--ink);border-bottom:0}
 .cb span{font-size:13px;color:var(--mute);padding-top:4px}
@@ -198,6 +198,7 @@ dialog.stats-d{width:min(980px,calc(100vw - 32px));max-height:min(88vh,900px);ov
   .sky .wrap>.statsbtn{padding:0 12px;font-size:14px}
   .rd summary{grid-template-columns:minmax(0,1fr) auto}.rd .mt{text-align:left}
   .rdb{grid-template-columns:minmax(0,1fr)}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .meet.due{grid-template-columns:minmax(0,1fr)}
 }
 
