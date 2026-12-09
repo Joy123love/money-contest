@@ -3,6 +3,7 @@ const OWNER = 'Joy123love', REPO = 'money-contest', FILE = 'data.json', BRANCH =
 const DEFAULT_PW = 'Password 1';
 const ORIGINS = ['https://joy123love.github.io', 'http://localhost:8080', 'http://127.0.0.1:8080'];
 const PLAYERS = ['a', 'b'];
+const WALLET_PLAYERS = ["b"]; // private wallet, stored only in KV, never in the public repo
 const SESSION_DAYS = 30, MAX_FAILS = 10, LOCK_MIN = 15;
 const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}`;
 
@@ -102,6 +103,16 @@ function merge(cur, next, p) {
   return out;
 }
 
+function cleanWallet(w) {
+  w = w || {};
+  const arr = (v, n) => (Array.isArray(v) ? v : []).filter(x => x && typeof x === "object").slice(0, n);
+  return {
+    budgets: arr(w.budgets, 60).map(x => ({ id: str(x.id, 40), name: str(x.name, 30).trim() || "Other", limit: num(x.limit) })),
+    income: arr(w.income, 2000).map(x => ({ id: str(x.id, 40), month: str(x.month, 7), source: str(x.source, 40).trim() || "Income", amount: num(x.amount) })),
+    spend: arr(w.spend, 30000).map(x => ({ id: str(x.id, 40), date: str(x.date, 10), amount: num(x.amount), cat: str(x.cat, 30), note: str(x.note, 120), ts: +x.ts || Date.now() })),
+  };
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -134,6 +145,18 @@ export default {
         if (np === DEFAULT_PW) return json(req, { error: 'Pick something other than the default' }, 400);
         const v = await setPw(env, s.p, np, c.v);
         return json(req, { token: await issue(env, s.p, v, false), player: s.p, mustChange: false });
+      }
+
+      if (url.pathname === "/wallet" || url.pathname === "/wallet/save") {
+        const s = await verify(env, body.token);
+        if (!s) return json(req, { error: "Session expired. Log in again." }, 401);
+        if (s.mc) return json(req, { error: "Change your password first" }, 403);
+        if (!WALLET_PLAYERS.includes(s.p)) return json(req, { error: "No wallet for this player" }, 403);
+        if (url.pathname === "/wallet") return json(req, { wallet: cleanWallet(JSON.parse(await env.KASEGI.get("wallet:" + s.p) || "null")) });
+        const w = cleanWallet(body.wallet), txt = JSON.stringify(w);
+        if (txt.length > 2000000) return json(req, { error: "Wallet too large" }, 413);
+        await env.KASEGI.put("wallet:" + s.p, txt);
+        return json(req, { wallet: w });
       }
 
       if (url.pathname === '/save') {
