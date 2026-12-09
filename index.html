@@ -8,107 +8,112 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE a quiet duel between two friends, night-city calm, not loud
-   IDEA a neon shop sign in a rain-dark Tokyo alley: two lit kanji, one per player
-   PICTURE skyline band with a cut red sun, then a tug-of-war bar splitting total earnings
-   COLOUR washi-paper light ground, ink text, magenta for the left player, cyan for the right, thin hairlines
+/* VOICE a friendly duel, Tokyo at golden hour, printed like a risograph poster
+   IDEA a two-colour riso street poster: lavender sky, vermilion sun, indigo skyline, sakura vs teal ink
+   PICTURE skyline at dusk with power lines and neon signs, then a thick tug-of-war bar of total earnings
+   COLOUR lavender-mist ground, deep indigo ink, sakura magenta (left), teal (right), vermilion sun, butter-yellow highlight
    TYPE Chakra Petch for figures and headings + Zen Kaku Gothic New for text and kanji
-   LAYOUT art band with title; split bar; two equal columns (left/right player), stacked on phone */
-:root{color-scheme:light;--bg:#f4f3ef;--bg2:#ffffff;--ink:#16151f;--mute:#625f75;--line:#dcd9e3;--a:#d6006a;--b:#0090ad;--sun:#e5262b}
+   LAYOUT art band with title; duel bar; two tinted columns (left/right player), stacked on phone */
+:root{color-scheme:light;--bg:#efeaf7;--bg2:#fbf9fe;--ink:#1d1838;--mute:#5f587d;--line:#d3c9e6;--a:#d81b6f;--aw:#fbe3ee;--b:#00858f;--bw:#dcf1ef;--sun:#ff5a36;--hi:#ffd166}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 h1,h2,h3,.num,.fig-n{font-family:"Chakra Petch",sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
 button,input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
-button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:transparent;border-radius:2px;cursor:pointer;transition:border-color .2s,color .2s}
-button:hover{border-color:var(--ink)}
-:focus-visible{outline:2px solid var(--b);outline-offset:2px}
-input,select,textarea{min-height:44px;padding:8px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:2px;width:100%}
+button{min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:var(--bg2);border-radius:3px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+button:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+button:active:not(:disabled){transform:none;box-shadow:none}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+input,select,textarea{min-height:44px;padding:8px 12px;background:var(--bg2);border:1.5px solid var(--line);border-radius:3px;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--ink);outline:none}
 textarea{min-height:72px;resize:vertical}
-input:disabled,textarea:disabled,button:disabled{opacity:.4;cursor:not-allowed}
+input:disabled,textarea:disabled,button:disabled{opacity:.45;cursor:not-allowed}
 
 /* art band */
-.sky{position:relative;height:clamp(230px,34vw,340px);overflow:hidden;border-bottom:1px solid var(--line);margin-top:calc(-1*env(safe-area-inset-top,0px))}
+.sky{position:relative;height:clamp(250px,34vw,360px);overflow:hidden;border-bottom:2px solid var(--ink);margin-top:calc(-1*env(safe-area-inset-top,0px))}
 .sky svg{position:absolute;inset:0;width:100%;height:100%}
-.sky .wrap{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(env(safe-area-inset-top,0px) + 24px);padding-bottom:20px}
+.sky .wrap{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(env(safe-area-inset-top,0px) + 24px);padding-bottom:18px}
 .brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-h1{font-size:clamp(38px,6vw,64px);font-weight:700}
+h1{font-size:clamp(38px,6vw,64px);font-weight:700;color:var(--ink)}
 .jp{font-family:"Zen Kaku Gothic New";font-weight:700;color:var(--sun)}
-.tag{color:var(--mute);margin:6px 0 0;max-width:34ch}
-.cycle{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.cycle button{background:rgba(255,255,255,.7);backdrop-filter:blur(4px)}
-#cycleLabel{font-family:"Chakra Petch";font-weight:600;white-space:nowrap;padding:0 6px;text-shadow:0 0 10px #fff,0 0 4px #fff}
+.tag{color:#3a3360;margin:6px 0 0;max-width:34ch}
+.cycle{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;align-self:flex-start;background:var(--bg2);border:1.5px solid var(--ink);border-radius:3px;padding:4px;box-shadow:4px 4px 0 var(--ink)}
+.cycle button{border-color:transparent;min-width:44px;padding:0 12px}
+#cycleLabel{font-family:"Chakra Petch";font-weight:600;white-space:nowrap;padding:0 6px}
 #cycleLabel small{color:var(--mute);font-weight:400;margin-left:6px}
 
-/* split bar */
-.duel{padding-block:28px 8px}
+/* duel bar */
+.duel{padding-block:30px 10px}
 .totals{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:16px}
 .totals .r{text-align:right}
-.fig-n{font-size:clamp(36px,6vw,64px);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.l .fig-n{color:var(--a);text-shadow:0 0 24px color-mix(in srgb,var(--a) 22%,transparent)}
-.r .fig-n{color:var(--b);text-shadow:0 0 24px color-mix(in srgb,var(--b) 22%,transparent)}
-.vs{font-family:"Zen Kaku Gothic New";font-size:28px;color:var(--mute);padding-bottom:8px}
+.fig-n{font-size:clamp(38px,6vw,68px);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.l .fig-n{color:var(--a)}.r .fig-n{color:var(--b)}
+.vs{font-family:"Zen Kaku Gothic New";font-weight:700;font-size:26px;color:var(--bg2);background:var(--ink);width:52px;height:52px;display:grid;place-items:center;border-radius:50%;margin-bottom:6px}
 .who{color:var(--mute);font-size:14px}
-.bar{display:flex;height:10px;margin-top:14px;background:var(--line);position:relative}
+.bar{display:flex;height:18px;margin-top:16px;background:var(--bg2);border:2px solid var(--ink);border-radius:3px;position:relative;overflow:hidden}
 .bar i{display:block;height:100%;transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.bar .ba{background:var(--a);box-shadow:0 0 10px color-mix(in srgb,var(--a) 50%,transparent)}.bar .bb{background:var(--b);box-shadow:0 0 10px color-mix(in srgb,var(--b) 50%,transparent);margin-left:auto}
-.bar::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:1px;background:var(--ink);opacity:.5}
-.verdict{color:var(--mute);font-size:14px;margin:10px 0 0;text-align:center}
+.bar .ba{background:repeating-linear-gradient(135deg,var(--a) 0 8px,color-mix(in srgb,var(--a) 82%,#fff) 8px 12px)}
+.bar .bb{background:repeating-linear-gradient(45deg,var(--b) 0 8px,color-mix(in srgb,var(--b) 82%,#fff) 8px 12px);margin-left:auto}
+.bar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink)}
+.verdict{font-size:15px;margin:12px 0 0;text-align:center}
+.verdict span{background:var(--hi);padding:2px 8px;border-radius:2px}
 
 /* columns */
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;padding-block:24px 40px}
-.col{padding:20px 24px 28px;border-top:2px solid var(--c)}
-.col+.col{border-left:1px solid var(--line)}
-.col.a{--c:var(--a)}.col.b{--c:var(--b)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding-block:24px 44px}
+.col{padding:22px 22px 26px;background:var(--w);border:2px solid var(--ink);border-radius:4px;box-shadow:6px 6px 0 var(--c)}
+.col.a{--c:var(--a);--w:var(--aw)}.col.b{--c:var(--b);--w:var(--bw)}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
-.name{font-family:"Chakra Petch";font-weight:700;font-size:clamp(26px,3.4vw,36px);background:transparent;border:1px solid transparent;padding:2px 6px;margin-left:-7px;color:var(--c);min-height:48px}
-.name:hover:not(:disabled){border-color:var(--line)}
-.name:focus{border-color:var(--c);outline:none}
+.name{font-family:"Chakra Petch";font-weight:700;font-size:clamp(26px,3.4vw,36px);background:transparent;border:1.5px solid transparent;padding:2px 6px;margin-left:-7px;color:var(--c);min-height:48px}
+.name:hover:not(:disabled){border-color:color-mix(in srgb,var(--c) 40%,transparent)}
+.name:focus{border-color:var(--c);background:var(--bg2)}
 .name:disabled{opacity:1;cursor:default}
-.kanji{font-size:40px;font-weight:700;color:var(--c);opacity:.85;line-height:1;text-shadow:0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.kanji{font-size:28px;font-weight:700;color:var(--bg2);background:var(--c);width:52px;height:52px;display:grid;place-items:center;border-radius:3px;line-height:1;flex:none}
 .sub{display:flex;gap:20px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-bottom:18px}
 .sub b{font-family:"Chakra Petch";color:var(--ink);font-size:18px;font-weight:600;white-space:nowrap}
-.venture{border:1px solid var(--line);background:var(--bg2);padding:16px;margin-bottom:14px;position:relative}
-.venture::before{content:"";position:absolute;left:-1px;top:-1px;width:14px;height:14px;border-left:2px solid var(--c);border-top:2px solid var(--c)}
-.venture.done{opacity:.55}
+.venture{border:1.5px solid var(--ink);background:var(--bg2);padding:16px;margin-bottom:14px;border-radius:3px}
+.venture.done{opacity:.6}
 .vt{display:flex;justify-content:space-between;gap:10px;align-items:start}
 .vt h3{font-size:20px;font-weight:600;overflow-wrap:anywhere}
-.vt .sum{font-family:"Chakra Petch";font-weight:600;color:var(--c);white-space:nowrap}
-.vmeta{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
-.pill{min-height:32px;padding:0 10px;font-size:13px;color:var(--mute)}
-.pill.st-active{color:var(--c);border-color:var(--c)}
-.pill.sure{color:var(--sun);border-color:var(--sun)}
+.vt .sum{font-family:"Chakra Petch";font-weight:700;color:var(--c);white-space:nowrap;font-size:20px}
+.vmeta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.pill{min-height:32px;padding:0 10px;font-size:13px;color:var(--mute);border-color:var(--line);border-radius:99px}
+.pill.st-active{color:var(--bg2);background:var(--c);border-color:var(--c)}
+.pill.st-paused{background:var(--hi);color:var(--ink);border-color:var(--ink)}
+.pill.sure{color:var(--bg2);background:var(--sun);border-color:var(--sun)}
 .sig{list-style:none;margin:10px 0 0;padding:0}
 .sig li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px dashed var(--line);align-items:baseline}
 .sig .d{color:var(--mute);font-size:13px;white-space:nowrap}
 .sig .t{white-space:pre-wrap;overflow-wrap:anywhere}
-.sig .m{font-family:"Chakra Petch";color:var(--c);white-space:nowrap}
-.sig .x{min-height:28px;padding:0 6px;border:0;color:var(--mute);font-size:13px}
+.sig .m{font-family:"Chakra Petch";font-weight:600;color:var(--c);white-space:nowrap}
+.sig .x{min-height:28px;padding:0 6px;border:0;background:transparent;color:var(--mute);font-size:13px}
+.sig .x:hover{box-shadow:none;transform:none;color:var(--sun)}
 .quiet{color:var(--mute);font-size:14px;margin:8px 0 0}
 .sigform{display:grid;grid-template-columns:minmax(0,1fr) 7.5em auto;gap:8px;margin-top:10px}
 .newv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
-.go{border-color:var(--c);color:var(--c)}
-.go:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.go{background:var(--c);border-color:var(--ink);color:#fff;font-weight:700}
 
 /* footer */
-footer{border-top:1px solid var(--line);padding-block:20px 32px;color:var(--mute);font-size:14px}
+footer{background:var(--ink);color:#cfc8e6;padding-block:22px 34px;font-size:14px}
+footer select,footer input{background:#2b2550;border-color:#4a4275;color:#fff}
+footer button{background:var(--hi);color:var(--ink);border-color:var(--hi)}
+footer button:hover:not(:disabled){box-shadow:3px 3px 0 var(--sun)}
 .foot{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .foot .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #keyPanel{margin-top:16px;max-width:640px}
 #keyPanel p{margin:0 0 8px}
-#keyPanel a{color:var(--b)}
+#keyPanel a{color:var(--hi)}
 #sync{display:inline-flex;align-items:center;gap:8px}
-#sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}
-#sync.ok::before{background:#12a150;box-shadow:0 0 6px #12a150}#sync.err::before{background:var(--sun)}
+#sync::before{content:"";width:9px;height:9px;border-radius:50%;background:#8a83a8}
+#sync.ok::before{background:#5fe3a1}#sync.err::before{background:var(--sun)}
 
 @media(max-width:760px){
-  .cols{grid-template-columns:minmax(0,1fr)}
-  .col{padding-inline:0}.col+.col{border-left:0;margin-top:24px}
+  .cols{grid-template-columns:minmax(0,1fr);gap:26px}
+  .col{padding-inline:16px}
   .sigform{grid-template-columns:minmax(0,1fr) 6.5em}.sigform button{grid-column:1/-1}
-  .vs{font-size:20px}
+  .vs{width:40px;height:40px;font-size:20px}
 }
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}.rain{display:none}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}button{transition:none}}
 </style>
 </head>
 <body>
@@ -136,7 +141,7 @@ footer{border-top:1px solid var(--line);padding-block:20px 32px;color:var(--mute
       <div class="r"><div class="who" id="tnB">TrueJoy · harvest</div><div class="fig-n" id="totB">£0</div></div>
     </div>
     <div class="bar"><i class="ba" id="barA" style="width:50%"></i><i class="bb" id="barB" style="width:50%"></i></div>
-    <p class="verdict" id="verdict">Even. Nobody has drawn first blood.</p>
+    <p class="verdict" id="verdict"><span>Even. Nobody has drawn first blood.</span></p>
   </section>
 
   <section class="wrap cols" id="cols"></section>
@@ -155,7 +160,7 @@ footer{border-top:1px solid var(--line);padding-block:20px 32px;color:var(--mute
     <div id="keyPanel" hidden>
       <p>Reading is open to everyone. To write, paste a GitHub fine-grained token with <b>Contents: read and write</b> on this repo only. It stays in this browser and is sent only to api.github.com.</p>
       <p>Make one at <a href="https://github.com/settings/personal-access-tokens/new">github.com/settings/personal-access-tokens/new</a></p>
-      <div class="row"><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1 1 260px"><button id="tokSave" class="go" style="--c:var(--b)">Save key</button><button id="tokClear">Forget</button></div>
+      <div class="row"><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1 1 260px"><button id="tokSave">Save key</button><button id="tokClear">Forget</button></div>
     </div>
   </div>
 </footer>
@@ -184,26 +189,32 @@ let token=ls.get('kasegi-token');
 const money=v=>data.currency+(Math.round(v*100)/100).toLocaleString(undefined,{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
 const sync=(t,c)=>{const s=$('sync');s.textContent=t;s.className=c||''};
 
-/* ---------- art: night skyline with cut sun ---------- */
+/* ---------- art: Tokyo skyline at golden hour ---------- */
 (()=>{
   let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
-  let g=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f3ef"/><stop offset="1" stop-color="#ffe1ea"/></linearGradient>
-  <linearGradient id="sn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3b3b"/><stop offset="1" stop-color="#ff2e88"/></linearGradient>
-  <mask id="cut"><rect width="1200" height="340" fill="#fff"/>${[0,1,2,3,4,5].map(i=>`<rect x="0" y="${200+i*16}" width="1200" height="${2+i*1.4}" fill="#000"/>`).join('')}</mask></defs>
-  <rect width="1200" height="340" fill="url(#sk)"/>
-  <circle cx="930" cy="200" r="120" fill="url(#sn)" mask="url(#cut)" opacity=".9"/>`;
-  // far layer
-  for(let x=-20;x<1220;){const w=30+r()*50,h=60+r()*110;g+=`<rect x="${x}" y="${340-h}" width="${w}" height="${h}" fill="#e4e0ea"/>`;x+=w+2}
-  // near layer with windows
-  for(let x=-10;x<1220;){const w=40+r()*70,h=40+r()*120;g+=`<rect x="${x}" y="${340-h}" width="${w}" height="${h}" fill="#d3cedd"/>`;
-    for(let wy=340-h+10;wy<330;wy+=12)for(let wx=x+6;wx<x+w-6;wx+=9)if(r()>.86)g+=`<rect x="${wx}" y="${wy}" width="3" height="5" fill="${r()>.5?'#d6006a':'#0090ad'}" opacity="${.25+r()*.5}"/>`;
+  const IND='#1d1838';
+  let g=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbbfeb"/><stop offset=".55" stop-color="#f6cfe0"/><stop offset="1" stop-color="#ffe0c7"/></linearGradient>
+  <linearGradient id="sn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset=".5" stop-color="#ff5a36"/><stop offset="1" stop-color="#e2246f"/></linearGradient>
+  <mask id="cut"><rect width="1200" height="360" fill="#fff"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="0" y="${170+i*17}" width="1200" height="${2+i*1.6}" fill="#000"/>`).join('')}</mask></defs>
+  <rect width="1200" height="360" fill="url(#sk)"/>
+  <circle cx="900" cy="190" r="130" fill="url(#sn)" mask="url(#cut)"/>`;
+  // far layer (pale lavender), mid layer (dusty violet)
+  for(let x=-20;x<1220;){const w=30+r()*50,h=110+r()*120;g+=`<rect x="${x}" y="${360-h}" width="${w}" height="${h}" fill="#b2a5dc" opacity=".75"/>`;x+=w+2}
+  for(let x=-20;x<1220;){const w=36+r()*60,h=80+r()*100;g+=`<rect x="${x}" y="${360-h}" width="${w}" height="${h}" fill="#7d6fbf"/>`;
+    if(r()>.7)g+=`<rect x="${x+w/2-1}" y="${360-h-18}" width="2" height="18" fill="#7d6fbf"/><circle cx="${x+w/2}" cy="${360-h-19}" r="2.5" fill="#ff5a36"/>`;x+=w+3}
+  // near layer, deep indigo with lit windows
+  for(let x=-10;x<1220;){const w=46+r()*70,h=40+r()*90;g+=`<rect x="${x}" y="${360-h}" width="${w}" height="${h}" fill="${IND}"/>`;
+    for(let wy=360-h+10;wy<350;wy+=12)for(let wx=x+6;wx<x+w-6;wx+=9)if(r()>.8)g+=`<rect x="${wx}" y="${wy}" width="3" height="5" fill="${['#ff8fc0','#6fe8e0','#ffd166'][Math.floor(r()*3)]}" opacity="${.5+r()*.5}"/>`;
     x+=w+3}
-  // vertical neon signs
-  const sign=(x,y,ch,c)=>`<rect x="${x}" y="${y}" width="34" height="${ch.length*36+10}" fill="#ffffff" stroke="${c}" stroke-width="1.5" style="filter:drop-shadow(0 0 6px ${c})"/>`+[...ch].map((k,i)=>`<text x="${x+17}" y="${y+34+i*36}" text-anchor="middle" font-family="Zen Kaku Gothic New" font-weight="700" font-size="26" fill="${c}">${k}</text>`).join('');
-  g+=sign(640,170,'誇り','#d6006a')+sign(700,150,'喜び','#0090ad');
-  // rain
-  let rain='';for(let i=0;i<70;i++){const x=r()*1200,y=r()*340;rain+=`<line x1="${x}" y1="${y}" x2="${x-4}" y2="${y+18}" stroke="#625f75" stroke-width=".6" opacity=".22"/>`}
-  g+=`<g class="rain">${rain}</g>`;
+  // utility pole and power lines
+  g+=`<rect x="560" y="40" width="7" height="320" fill="${IND}"/><rect x="536" y="70" width="56" height="5" fill="${IND}"/><rect x="542" y="96" width="44" height="4" fill="${IND}"/>`;
+  [[72,0],[72,14],[98,26]].forEach(([y,d])=>{g+=`<path d="M-20,${y+40+d} Q270,${y+90+d} 538,${y}" stroke="${IND}" stroke-width="1.4" fill="none" opacity=".8"/><path d="M590,${y} Q900,${y+70+d} 1220,${y+24+d}" stroke="${IND}" stroke-width="1.4" fill="none" opacity=".8"/>`});
+  // vertical neon signs on the dark buildings
+  const sign=(x,y,ch,c)=>`<rect x="${x}" y="${y}" width="36" height="${ch.length*36+12}" rx="2" fill="${IND}" stroke="${c}" stroke-width="2"/>`+[...ch].map((k,i)=>`<text x="${x+18}" y="${y+36+i*36}" text-anchor="middle" font-family="Zen Kaku Gothic New" font-weight="700" font-size="26" fill="${c}" style="filter:drop-shadow(0 0 4px ${c})">${k}</text>`).join('');
+  g+=sign(640,196,'誇り','#ff6fae')+sign(700,176,'喜び','#5ff0e4');
+  // a few birds
+  [[300,70],[322,58],[340,76]].forEach(([x,y])=>g+=`<path d="M${x-7},${y} q7,-6 7,0 q0,-6 7,0" stroke="${IND}" stroke-width="1.5" fill="none"/>`);
+  $('art').setAttribute('viewBox','0 0 1200 360');
   $('art').innerHTML=g;
 })();
 
@@ -256,7 +267,7 @@ function render(){
   $('totA').textContent=money(A);$('totB').textContent=money(B);
   const pa=A+B?A/(A+B)*100:50;$('barA').style.width=pa+'%';$('barB').style.width=(100-pa)+'%';
   const gap=Math.abs(A-B);
-  $('verdict').textContent=A===B?'Even. Nobody has drawn first blood.':`${A>B?data.names.a:data.names.b} leads by ${money(gap)}.`;
+  $('verdict').innerHTML=`<span>${esc(A===B?'Even. Nobody has drawn first blood.':`${A>B?data.names.a:data.names.b} leads by ${money(gap)}.`)}</span>`;
   $('cols').innerHTML=['a','b'].map(col).join('');
 }
 function col(p){
