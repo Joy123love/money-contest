@@ -71,10 +71,10 @@ async function verify(env, tok) {
 }
 
 /* ---------- github ---------- */
-const gh = (env, extra = {}) => ({ Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + env.GITHUB_TOKEN, 'User-Agent': 'kasegi-relay', ...extra });
+const gh = (env, extra = {}) => ({ Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + String(env.GITHUB_TOKEN || '').trim(), 'User-Agent': 'kasegi-relay', ...extra });
 async function readData(env) {
   const r = await fetch(API + '?ref=' + BRANCH, { headers: gh(env) });
-  if (!r.ok) throw new Error('github read ' + r.status);
+  if (!r.ok) throw new Error('github read ' + r.status + (String(env.GITHUB_TOKEN || '').trim().length < 20 ? ' (GITHUB_TOKEN secret looks empty or too short)' : ''));
   const j = await r.json();
   return { sha: j.sha, data: JSON.parse(decB64(j.content)) };
 }

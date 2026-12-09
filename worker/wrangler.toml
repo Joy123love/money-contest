@@ -6,7 +6,7 @@ compatibility_date = "2026-11-01"
 # id is filled in after `wrangler kv namespace create KASEGI`.
 [[kv_namespaces]]
 binding = "KASEGI"
-id = "REPLACE_WITH_KV_ID"
+id = "ca30e1d177444be5b8bc591abac15eea"
 
 # Secrets (set with `wrangler secret put`, never committed):
 #   GITHUB_TOKEN   fine-grained token, Contents read/write on Joy123love/money-contest only

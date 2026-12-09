@@ -215,7 +215,7 @@ const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),
 const NOW=key(monday(new Date()));
 const KANJI={a:'誇',b:'喜'};
 let week=NOW,sha=null,data={names:{a:'Proud',b:'TrueJoy'},currency:'£',projects:[],updates:[]};
-const WORKER="https://kasegi.REPLACE.workers.dev";
+const WORKER="https://kasegi.kasegi-worker.workers.dev";
 let sess=null;try{sess=JSON.parse(ls.get("kasegi-session")||"null")}catch(e){}
 const canEdit=p=>!!(sess&&!sess.mustChange&&(p==null||sess.player===p));
 const setSess=s=>{sess=s;ls.set("kasegi-session",s?JSON.stringify(s):null);render()};
