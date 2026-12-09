@@ -20,3 +20,9 @@ npx wrangler secret put GITHUB_TOKEN         # fine-grained, Contents read/write
 npx wrangler secret put SESSION_SECRET       # any long random string
 npx wrangler deploy
 ```
+
+## Offline / Android app
+- Open the site in Chrome on Android → menu ⋮ → **Add to Home screen** (or **Install app**). It opens full-screen like an app.
+- The app shell is cached by `sw.js`, so it opens with no signal. The last copy of the data is kept on the phone.
+- Changes made offline are queued on the phone and sent automatically when the connection returns (the footer shows how many are waiting).
+- **Leave** clears the queued changes and the wallet copy from that phone.

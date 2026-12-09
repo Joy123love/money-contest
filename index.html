@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kasegi 稼ぎ</title>
 <meta name="description" content="A two-person side-hustle duel. Each week, both players log what they earned; they meet on the first Sunday of every month.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d1838">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -108,6 +112,7 @@ footer button:hover:not(:disabled){box-shadow:3px 3px 0 var(--sun)}
 #sync::before{content:"";width:9px;height:9px;border-radius:50%;background:#8a83a8}
 #sync.ok::before{background:#5fe3a1}#sync.err::before{background:var(--sun)}
 #me{color:#fff}
+#outBtn.sure{background:var(--sun);border-color:var(--sun);color:#fff}
 dialog{border:2px solid var(--ink);border-radius:4px;box-shadow:8px 8px 0 var(--sun);background:var(--bg2);color:var(--ink);padding:24px;width:min(420px,calc(100vw - 32px))}
 dialog::backdrop{background:rgba(29,24,56,.55)}
 dialog h2{font-size:28px}
@@ -413,7 +418,7 @@ let week=NOW,sha=null,data={names:{a:'Proud',b:'TrueJoy'},currency:'$',items:[],
 const WORKER="https://kasegi.kasegi-worker.workers.dev";
 let sess=null;try{sess=JSON.parse(ls.get("kasegi-session")||"null")}catch(e){}
 const canEdit=p=>!!(sess&&!sess.mustChange&&(p==null||sess.player===p));
-const setSess=s=>{sess=s;ls.set("kasegi-session",s?JSON.stringify(s):null);render()};
+const setSess=s=>{sess=s;ls.set("kasegi-session",s?JSON.stringify(s):null);render();if(s&&!s.mustChange){flush();wFlush()}};
 
 const money=v=>data.currency+(Math.round(v*100)/100).toLocaleString(undefined,{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
 const sync=(t,c)=>{const s=$('sync');s.textContent=t;s.className=c||''};
@@ -447,16 +452,26 @@ const sync=(t,c)=>{const s=$('sync');s.textContent=t;s.className=c||''};
   $('art').innerHTML=g;
 })();
 
-/* ---------- data: read via relay, fall back to GitHub ---------- */
+/* ---------- data: offline-first. Last copy lives on the device; edits queue until the relay is reachable ---------- */
 const norm=d=>({names:{a:"Proud",b:"TrueJoy"},currency:"$",items:[],meetings:[],...d});
+const LS_DATA="kasegi-data",LS_PEND="kasegi-pending";
+const readJ=k=>{try{return JSON.parse(ls.get(k)||"null")}catch(e){return null}};
+const pending=()=>readJ(LS_PEND);
+{const c=readJ(LS_DATA),p=pending();if(p&&p.data)data=norm(p.data);else if(c)data=norm(c)}
 async function load(){
-  try{const r=await fetch(WORKER+"/data",{cache:"no-store"});if(!r.ok)throw 0;data=norm((await r.json()).data);return}catch(e){}
-  const r=await fetch(API+"?ref="+BRANCH+"&t="+Date.now(),{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
-  if(!r.ok)throw new Error(r.status);
-  data=norm(JSON.parse(dec((await r.json()).content)));
+  let d=null;
+  try{const r=await fetch(WORKER+"/data",{cache:"no-store"});if(!r.ok)throw 0;d=(await r.json()).data}catch(e){}
+  if(!d){
+    try{const r=await fetch(API+"?ref="+BRANCH+"&t="+Date.now(),{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});if(!r.ok)throw new Error(r.status);d=JSON.parse(dec((await r.json()).content))}
+    catch(e){throw Object.assign(new Error("offline"),{offline:true})}
+  }
+  ls.set(LS_DATA,JSON.stringify(d));
+  if(!pending())data=norm(d);
 }
 async function call(path,body){
-  const r=await fetch(WORKER+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  let r;
+  try{r=await fetch(WORKER+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}
+  catch(e){throw Object.assign(new Error("You're offline"),{offline:true})}
   const j=await r.json().catch(()=>({error:"Relay unreachable"}));
   if(!r.ok)throw Object.assign(new Error(j.error||("Error "+r.status)),{status:r.status});
   return j;
@@ -464,21 +479,41 @@ async function call(path,body){
 let busy=Promise.resolve();
 function save(msg,fn){
   if(!canEdit()){openGate();return}
-  fn(data);render();
-  const snap=JSON.parse(JSON.stringify(data));
+  fn(data);
+  const p=pending();
+  ls.set(LS_PEND,JSON.stringify({data,player:sess.player,message:p?"Offline changes synced":msg,n:(p?p.n:0)+1}));
+  render();flush();
+}
+function flush(){
   busy=busy.then(async()=>{
-    sync("Saving…");
-    try{const j=await call("/save",{token:sess.token,data:snap,message:msg});data=norm(j.data);sync("Saved · in sync","ok")}
-    catch(e){sync("Not saved: "+e.message,"err");if(e.status===401){setSess(null);openGate()}else if(e.status===403)openPw(true);await load().catch(()=>{})}
+    const p=pending();if(!p)return;
+    if(!sess||!canEdit()||(p.player&&p.player!==sess.player)){sync(`${p.n} change${p.n>1?"s":""} waiting · enter to sync`,"err");return}
+    if(!navigator.onLine){sync(`Offline · ${p.n} change${p.n>1?"s":""} saved on this phone`,"err");return}
+    sync("Syncing…");
+    try{
+      const j=await call("/save",{token:sess.token,data:p.data,message:p.message});
+      const now=pending();
+      if(now&&now.n!==p.n){data=norm(j.data);ls.set(LS_DATA,JSON.stringify(j.data));flush();return} // more edits arrived meanwhile
+      ls.set(LS_PEND,null);data=norm(j.data);ls.set(LS_DATA,JSON.stringify(j.data));sync("Saved · in sync","ok");
+    }catch(e){
+      if(e.offline)sync(`Offline · ${p.n} change${p.n>1?"s":""} saved on this phone`,"err");
+      else if(e.status===401){sync("Log in again to sync your changes","err");setSess(null);openGate()}
+      else if(e.status===403){sync("Change your password to sync","err");openPw(true)}
+      else sync("Not synced yet: "+e.message,"err");
+    }
     render();
   });
+  return busy;
 }
 async function refresh(){
-  try{await load();sync(sess?"In sync":"In sync · viewing","ok");
+  if(pending())await flush();
+  try{await load();if(!pending())sync(sess?"In sync":"In sync · viewing","ok");
     const typing=[...document.querySelectorAll("#cols input")].some(i=>i===document.activeElement||(i.name&&i.value));
     if(!typing)render()}
-  catch(e){sync("Could not load data ("+e.message+")","err")}
+  catch(e){const p=pending();sync(p?`Offline · ${p.n} change${p.n>1?"s":""} saved on this phone`:"Offline · showing your last copy","err");render()}
 }
+addEventListener("online",()=>refresh());
+addEventListener("offline",()=>{const p=pending();sync(p?`Offline · ${p.n} change${p.n>1?"s":""} saved on this phone`:"Offline · showing your last copy","err")});
 
 /* ---------- rounds: one round runs from a meeting day (first Sunday) to the next ---------- */
 const sumOf=f=>data.items.filter(f).reduce((s,x)=>s+(+x.amount||0),0);
@@ -662,18 +697,35 @@ const wv=$('wallet');
 const monthName=m=>{const[y,mo]=m.split('-').map(Number);return fmtD(new Date(y,mo-1,1),{month:'long',year:'numeric'})};
 const shiftMonth=(m,n)=>{const[y,mo]=m.split('-').map(Number);const d=new Date(y,mo-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const daysIn=m=>{const[y,mo]=m.split('-').map(Number);return new Date(y,mo,0).getDate()};
+const LS_WAL="kasegi-wallet",LS_WPEND="kasegi-wpending";
 async function openWallet(){
   if(!sess||sess.player!==WALLET_FOR||sess.mustChange){openGate(WALLET_FOR);return}
-  $('wBody').innerHTML='<p class="quiet">Opening your wallet…</p>';wv.showModal();
-  try{wal=(await call('/wallet',{token:sess.token})).wallet;drawWallet()}
-  catch(e){$('wBody').innerHTML=`<p class="err">${esc(e.message)}</p>`;if(e.status===401){setSess(null);wv.close();openGate(WALLET_FOR)}}
+  const local=readJ(LS_WPEND)||readJ(LS_WAL);
+  if(local){wal=local;drawWallet();wv.showModal()}else{$('wBody').innerHTML='<p class="quiet">Opening your wallet…</p>';wv.showModal()}
+  if(readJ(LS_WPEND))return wFlush();
+  try{wal=(await call('/wallet',{token:sess.token})).wallet;ls.set(LS_WAL,JSON.stringify(wal));drawWallet();$('wSync').textContent='Private to TrueJoy · in sync'}
+  catch(e){
+    if(e.offline&&local){$('wSync').textContent='Offline · showing the copy on this phone';return}
+    if(!local)$('wBody').innerHTML=`<p class="err">${esc(e.offline?"You're offline and this phone has no copy of the wallet yet. Open it once while online.":e.message)}</p>`;
+    if(e.status===401){setSess(null);wv.close();openGate(WALLET_FOR)}
+  }
 }
 function wSave(fn){
-  fn(wal);drawWallet();const snap=JSON.parse(JSON.stringify(wal));
-  wBusy=wBusy.then(async()=>{$('wSync').textContent='Saving…';
-    try{await call('/wallet/save',{token:sess.token,wallet:snap});$('wSync').textContent='Saved privately'}
-    catch(e){$('wSync').textContent='Not saved: '+e.message}});
+  fn(wal);ls.set(LS_WPEND,JSON.stringify(wal));ls.set(LS_WAL,JSON.stringify(wal));drawWallet();wFlush();
 }
+function wFlush(){
+  wBusy=wBusy.then(async()=>{
+    const w=readJ(LS_WPEND);if(!w||!sess)return;
+    if(!navigator.onLine){$('wSync').textContent='Offline · saved on this phone, will sync';return}
+    $('wSync').textContent='Syncing…';
+    try{const j=await call('/wallet/save',{token:sess.token,wallet:w});
+      if(JSON.stringify(readJ(LS_WPEND))===JSON.stringify(w)){ls.set(LS_WPEND,null);ls.set(LS_WAL,JSON.stringify(j.wallet))}
+      $('wSync').textContent='Saved privately · in sync'}
+    catch(e){$('wSync').textContent=e.offline?'Offline · saved on this phone, will sync':'Not synced yet: '+e.message}
+  });
+  return wBusy;
+}
+addEventListener("online",()=>wFlush());
 const isSav=c=>/^sav(e|es|ing|ings)$/i.test(String(c||'').trim());
 function drawWallet(){
   if(!wal)return;const m=wMonth,cur=m===todayKey().slice(0,7);
@@ -773,10 +825,17 @@ $("pwForm").addEventListener("submit",async e=>{e.preventDefault();e.stopPropaga
   catch(err){$("pwErr").textContent=err.message;if(err.status===401&&/expired/i.test(err.message)){setSess(null);openGate()}}});
 $("keyBtn").onclick=()=>openGate();
 $("pwBtn").onclick=()=>openPw(false);
-$("outBtn").onclick=()=>{wal=null;if(wv.open)wv.close();setSess(null);sync("Left. Viewing only.","ok")};
+$("outBtn").onclick=()=>{
+  const b=$("outBtn"),unsynced=pending()||readJ(LS_WPEND);
+  if(unsynced&&!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Unsynced changes · leave anyway?";setTimeout(()=>{b.classList.remove("sure");b.textContent="Leave"},4000);return}
+  b.classList.remove("sure");b.textContent="Leave";
+  // leaving clears this phone: queued edits and the private wallet copy
+  ls.set(LS_PEND,null);ls.set(LS_WPEND,null);ls.set(LS_WAL,null);
+  wal=null;if(wv.open)wv.close();setSess(null);sync("Left. Viewing only.","ok");refresh()};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-enter]");if(b)openGate(b.dataset.enter)});
 
 render();refresh();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setInterval(()=>{if(!document.hidden)refresh()},60000);
 if(sess&&sess.mustChange)openPw(true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
