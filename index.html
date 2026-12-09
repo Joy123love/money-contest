@@ -212,7 +212,7 @@ dialog.wallet-d{width:min(1000px,calc(100vw - 32px));max-height:min(90vh,940px);
 #wBody{padding:16px 22px 28px}
 #wBody .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 #wBody .tile.pos b{color:var(--b)}#wBody .tile.neg b{color:var(--sun)}
-.qadd{margin-top:18px;background:var(--bw);border:1.5px solid var(--ink);border-radius:3px;padding:14px}
+.qadd{margin-top:4px;background:var(--bw);border:1.5px solid var(--ink);border-radius:3px;padding:14px}
 .qadd h3{font-size:18px;margin-bottom:10px}
 .qrow{display:grid;grid-template-columns:8em minmax(0,10em) minmax(0,1fr) 10.5em auto;gap:8px}
 .wcols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
@@ -652,12 +652,6 @@ function drawWallet(){
       ${list.map(x=>`<div class="sp"><span class="cat">${esc(x.cat)}</span><span class="nt">${esc(x.note)}</span><b>${esc(money(x.amount))}</b><button class="x" data-dels="${esc(x.id)}" aria-label="Delete">×</button></div>`).join('')}</div>`}).join('');
   const prevInc=wal.income.filter(x=>x.month===shiftMonth(m,-1));
   $('wBody').innerHTML=`
-    <div class="tiles">
-      ${tile('Income',esc(money(I)),inc.length+' source'+(inc.length===1?'':'s'))}
-      ${tile('Spent',esc(money(S)),B?`${Math.round(S/B*100)}% of ${esc(money(B))} budget`:'no budget set')}
-      ${tile('Left',esc(money(L)),L<0?'over by '+esc(money(-L)):'income minus spending',L<0?'neg':'pos')}
-      ${cur?tile('Safe to spend / day',esc(money(perDay)),`${dLeft} day${dLeft===1?'':'s'} left · today ${esc(money(todayS))}`):tile('Average / day',esc(money(S/daysIn(m))),'')}
-    </div>
     <form class="qadd" id="wSpend">
       <h3>Add spending</h3>
       <div class="qrow">
