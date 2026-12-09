@@ -145,9 +145,9 @@ dialog label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 <main>
   <section class="wrap duel" aria-label="Total harvest">
     <div class="totals">
-      <div class="l"><div class="who" id="tnA">Proud · harvest</div><div class="fig-n" id="totA">£0</div></div>
+      <div class="l"><div class="who" id="tnA">Proud · harvest</div><div class="fig-n" id="totA">$0</div></div>
       <div class="vs">対</div>
-      <div class="r"><div class="who" id="tnB">TrueJoy · harvest</div><div class="fig-n" id="totB">£0</div></div>
+      <div class="r"><div class="who" id="tnB">TrueJoy · harvest</div><div class="fig-n" id="totB">$0</div></div>
     </div>
     <div class="bar"><i class="ba" id="barA" style="width:50%"></i><i class="bb" id="barB" style="width:50%"></i></div>
     <p class="verdict" id="verdict"><span>Even. Nobody has drawn first blood.</span></p>
@@ -162,7 +162,7 @@ dialog label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
       <span id="sync">Loading…</span>
       <div class="row">
         <label for="cur">Currency</label>
-        <select id="cur" style="width:auto"><option>£</option><option>$</option><option>€</option><option>¥</option><option>R</option><option>₦</option><option>₹</option></select>
+        <select id="cur" style="width:auto"><option>$</option><option>£</option><option>€</option><option>¥</option><option>R</option><option>₦</option><option>₹</option></select>
         <span id="me"></span>
         <button id="keyBtn">入 Enter</button>
         <button id="pwBtn" hidden>鍵 Password</button>
@@ -215,7 +215,7 @@ const enc=s=>{const b=new TextEncoder().encode(s);let x='';b.forEach(c=>x+=Strin
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
 const NOW=key(monday(new Date()));
 const KANJI={a:'誇',b:'喜'};
-let week=NOW,sha=null,data={names:{a:'Proud',b:'TrueJoy'},currency:'£',projects:[],updates:[]};
+let week=NOW,sha=null,data={names:{a:'Proud',b:'TrueJoy'},currency:'$',projects:[],updates:[]};
 const WORKER="https://kasegi.kasegi-worker.workers.dev";
 let sess=null;try{sess=JSON.parse(ls.get("kasegi-session")||"null")}catch(e){}
 const canEdit=p=>!!(sess&&!sess.mustChange&&(p==null||sess.player===p));
@@ -254,7 +254,7 @@ const sync=(t,c)=>{const s=$('sync');s.textContent=t;s.className=c||''};
 })();
 
 /* ---------- data: read via relay, fall back to GitHub ---------- */
-const norm=d=>({names:{a:"Proud",b:"TrueJoy"},currency:"£",projects:[],updates:[],...d});
+const norm=d=>({names:{a:"Proud",b:"TrueJoy"},currency:"$",projects:[],updates:[],...d});
 async function load(){
   try{const r=await fetch(WORKER+"/data",{cache:"no-store"});if(!r.ok)throw 0;data=norm((await r.json()).data);return}catch(e){}
   const r=await fetch(API+"?ref="+BRANCH+"&t="+Date.now(),{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});

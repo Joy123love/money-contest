@@ -84,7 +84,7 @@ const str = (v, n) => String(v ?? '').slice(0, n);
 const num = v => Math.max(0, Math.min(1e7, Math.round((+v || 0) * 100) / 100));
 const CURS = ['£', '$', '€', '¥', 'R', '₦', '₹'];
 function merge(cur, next, p) {
-  const out = { names: { a: 'Proud', b: 'TrueJoy', ...(cur.names || {}) }, currency: cur.currency || '£', projects: cur.projects || [], updates: cur.updates || [] };
+  const out = { names: { a: 'Proud', b: 'TrueJoy', ...(cur.names || {}) }, currency: cur.currency || '$', projects: cur.projects || [], updates: cur.updates || [] };
   if (next.names && next.names[p]) out.names[p] = str(next.names[p], 24).trim() || out.names[p];
   if (CURS.includes(next.currency)) out.currency = next.currency;
   const mineOld = new Set(out.projects.filter(x => x.owner === p).map(x => x.id));
