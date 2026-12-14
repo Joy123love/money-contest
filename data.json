@@ -32,9 +32,9 @@
       "owner": "b",
       "name": "Tutoring",
       "paid": 100,
-      "cost": 10,
-      "amount": 90,
-      "desc": "Tutoring with Jeff",
+      "cost": 30,
+      "amount": 70,
+      "desc": "Tutoring with Jeff. 30 for Claude",
       "week": "2026-12-14",
       "ts": 1797269146646
     }
