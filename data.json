@@ -26,6 +26,17 @@
       "desc": "",
       "week": "2026-12-14",
       "ts": 1797268674865
+    },
+    {
+      "id": "mxnjn8ycywr6q",
+      "owner": "b",
+      "name": "Tutoring",
+      "paid": 100,
+      "cost": 0,
+      "amount": 100,
+      "desc": "Tutoring with Jeff",
+      "week": "2026-12-14",
+      "ts": 1797269146646
     }
   ],
   "meetings": []
