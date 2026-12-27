@@ -118,12 +118,15 @@ function cleanLogs(l) {
     photos: arr(l.photos, 500).map(x => ({ id: str(x.id, 40), owner: "b", image: typeof x.image === "string" ? x.image.slice(0, 4000000) : "", date: str(x.date, 10), ts: +x.ts || Date.now() })),
   };
 }
-// a player may only add/edit/delete their own entries; recordings and photos belong to Peter (owner "b") only
+// a player may add/edit/delete their own entries; Peter (b) may also do so for Tinashe (c). Recordings and photos belong to Peter only
 function mergeLogs(cur, next, p) {
   const out = cleanLogs(cur);
-  const foreign = new Set(out.entries.filter(x => x.owner !== p).map(x => x.id));
-  const mine = cleanLogs({ entries: (Array.isArray(next.entries) ? next.entries : []).filter(x => x && x.owner === p && !foreign.has(x.id)) }).entries;
-  out.entries = out.entries.filter(x => x.owner !== p).concat(mine);
+  const nextEntries = Array.isArray(next.entries) ? next.entries : [];
+  for (const owner of p === "b" ? ["b", "c"] : [p]) {
+    const foreign = new Set(out.entries.filter(x => x.owner !== owner).map(x => x.id));
+    const mine = cleanLogs({ entries: nextEntries.filter(x => x && x.owner === owner && !foreign.has(x.id)) }).entries;
+    out.entries = out.entries.filter(x => x.owner !== owner).concat(mine);
+  }
   if (p === "b") {
     out.recordings = cleanLogs({ recordings: next.recordings }).recordings;
     out.photos = cleanLogs({ photos: next.photos }).photos;

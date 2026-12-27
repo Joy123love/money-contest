@@ -886,6 +886,7 @@ $('walletBtn').onclick=openWallet;
 
 /* ---------- logs: knowledge catch-up between Peter (TrueJoy) and Tinashe, private like the wallet ---------- */
 const LOG_PLAYERS=['b','c'],LOG_NAMES={b:'Peter',c:'Tinashe'};
+const canLogFor=p=>!!sess&&!sess.mustChange&&(sess.player===p||(sess.player==='b'&&p==='c'));
 let lg=null,lBusy=Promise.resolve();
 const lv=$('logs');
 const LS_LOG="kasegi-logs",LS_LPEND="kasegi-lpending";
@@ -933,7 +934,7 @@ function logsHTML(){
   const today=todayKey();
   const entries=lg.entries.slice().sort((a,b)=>b.ts-a.ts);
   const col=p=>{
-    const mine=canEdit(p),list=entries.filter(x=>x.owner===p);
+    const mine=canLogFor(p),list=entries.filter(x=>x.owner===p);
     const rows=list.map(x=>`<div class="lentry"><div class="lt"><h4>${esc(x.title)}</h4>${mine?`<button class="x" data-dele="${esc(x.id)}" aria-label="Delete">×</button>`:''}</div>${x.desc?`<p>${esc(x.desc)}</p>`:''}<span class="ld">${esc(fmtD(pk(x.date),{weekday:'short',day:'numeric',month:'short'}))}</span></div>`).join('');
     return `<section><h3 class="sth" style="color:var(--lg)">${esc(LOG_NAMES[p])}</h3>
       ${mine?`<form class="lmini" data-entry="${p}"><input class="lTitle" maxlength="80" placeholder="What did you learn?" required aria-label="Title"><input class="lDesc" maxlength="300" placeholder="Short description (optional)" aria-label="Description"><button>Add</button></form>`:''}
