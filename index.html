@@ -956,10 +956,10 @@ function logsHTML(){
     </div>`:''}
     <div id="lRecordings">${lg.recordings.slice().sort((a,b)=>b.ts-a.ts).map(x=>`<div class="rrow"><audio controls src="${x.audio}"></audio><span class="ld">${esc(fmtD(pk(x.date),{day:'numeric',month:'short'}))}</span>${mineB?`<button class="x" data-delr="${esc(x.id)}" aria-label="Delete">×</button>`:''}</div>`).join('')||'<p class="quiet">No recordings yet.</p>'}</div>
     <div class="pgrid">${lg.photos.slice().sort((a,b)=>b.ts-a.ts).map(x=>`<figure><img src="${x.image}" alt="">${mineB?`<button class="x" data-delp="${esc(x.id)}" aria-label="Delete">×</button>`:''}<figcaption>${esc(fmtD(pk(x.date),{day:'numeric',month:'short'}))}</figcaption></figure>`).join('')}</div>`;
+  const show3=sess&&sess.player!=='c';
   return `
     <div class="lcols">${col('b')}${col('c')}</div>
-    <h3 class="sth" style="color:var(--lg)">${esc(LOG_NAMES.b)}'s 3 things today</h3>
-    ${check}`;
+    ${show3?`<h3 class="sth" style="color:var(--lg)">${esc(LOG_NAMES.b)}'s 3 things today</h3>${check}`:''}`;
 }
 function drawLogs(){
   if(!lg)return;
