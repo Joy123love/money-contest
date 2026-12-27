@@ -4,7 +4,7 @@ const DEFAULT_PW = 'Password 1';
 const ORIGINS = ['https://joy123love.github.io', 'http://localhost:8080', 'http://127.0.0.1:8080'];
 const PLAYERS = ['a', 'b', 'c'];
 const WALLET_PLAYERS = ["b"]; // private wallet, stored only in KV, never in the public repo
-const LOGS_PLAYERS = ["b", "c"]; // knowledge catch-up between Peter (b) and Tinashe (c), private in KV
+const LOGS_PLAYERS = ["b", "c"]; // knowledge catch-up between Peter (b) and Kata (c), private in KV
 const SESSION_DAYS = 30, MAX_FAILS = 10, LOCK_MIN = 15;
 const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}`;
 
@@ -91,20 +91,20 @@ function money3(x) {
   return { paid, cost, amount: Math.round((paid - cost) * 100) / 100 };
 }
 function merge(cur, next, p) {
-  const out = { names: { a: "Proud", b: "TrueJoy", ...(cur.names || {}) }, currency: cur.currency || "$", items: Array.isArray(cur.items) ? cur.items : [], meetings: Array.isArray(cur.meetings) ? cur.meetings : [] };
+  const out = { names: { a: "Proud", b: "Peter", c: "Kata", ...(cur.names || {}) }, currency: cur.currency || "$", items: Array.isArray(cur.items) ? cur.items : [], meetings: Array.isArray(cur.meetings) ? cur.meetings : [] };
   if (next.names && next.names[p]) out.names[p] = str(next.names[p], 24).trim() || out.names[p];
   if (CURS.includes(next.currency)) out.currency = next.currency;
   const foreign = new Set(out.items.filter(x => x.owner !== p).map(x => x.id));
   const mine = (Array.isArray(next.items) ? next.items : []).filter(x => x && x.owner === p && !foreign.has(x.id)).slice(0, 3000)
     .map(x => ({ id: str(x.id, 40), owner: p, name: str(x.name, 60).trim() || "Untitled", ...money3(x), desc: str(x.desc, 500), week: str(x.week, 10), ts: +x.ts || Date.now() }));
   out.items = out.items.filter(x => x.owner !== p).concat(mine);
-  // meetings: append-only; a player may confirm a meeting on (about) its first-Sunday date
+  // meetings: append-only; a player may confirm a meeting on (about) its first-Sunday date, one per pair (the non-Peter side: "a" for Proud, "c" for Kata)
   for (const m of Array.isArray(next.meetings) ? next.meetings : []) {
-    const ds = str(m && m.date, 10);
-    if (!/^d{4}-d{2}-d{2}$/.test(ds) || out.meetings.some(x => x.date === ds)) continue;
+    const ds = str(m && m.date, 10), pair = m && m.pair === "c" ? "c" : "a";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ds) || out.meetings.some(x => x.date === ds && (x.pair || "a") === pair)) continue;
     const [y, mo, d] = ds.split("-").map(Number), dt = new Date(Date.UTC(y, mo - 1, d));
     if (dt.getUTCDay() !== 0 || d > 7 || Math.abs(Date.now() - dt.getTime()) > 2.5 * 864e5) continue;
-    out.meetings.push({ date: ds, by: p, ts: Date.now(), a: num(m.a), b: num(m.b) });
+    out.meetings.push({ date: ds, pair, by: p, ts: Date.now(), [pair]: num(m[pair]), b: num(m.b) });
   }
   return out;
 }
@@ -118,7 +118,7 @@ function cleanLogs(l) {
     photos: arr(l.photos, 500).map(x => ({ id: str(x.id, 40), owner: "b", image: typeof x.image === "string" ? x.image.slice(0, 4000000) : "", date: str(x.date, 10), ts: +x.ts || Date.now() })),
   };
 }
-// a player may add/edit/delete their own entries; Peter (b) may also do so for Tinashe (c). Recordings and photos belong to Peter only
+// a player may add/edit/delete their own entries; Peter (b) may also do so for Kata (c). Recordings and photos belong to Peter only
 function mergeLogs(cur, next, p) {
   const out = cleanLogs(cur);
   const nextEntries = Array.isArray(next.entries) ? next.entries : [];

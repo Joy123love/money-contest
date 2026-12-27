@@ -72,7 +72,10 @@ h1{font-size:clamp(38px,6vw,64px);font-weight:700;color:var(--ink)}
 /* columns */
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding-block:24px 44px}
 .col{padding:22px 22px 26px;background:var(--w);border:2px solid var(--ink);border-radius:4px;box-shadow:6px 6px 0 var(--c)}
-.col.a{--c:var(--a);--w:var(--aw)}.col.b{--c:var(--b);--w:var(--bw)}
+.col.a{--c:var(--a);--w:var(--aw)}.col.b{--c:var(--b);--w:var(--bw)}.col.c{--c:var(--lg);--w:var(--lgw)}
+.opptoggle{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.optbtn{min-height:36px;padding:0 14px;font-size:14px;border-color:var(--line)}
+.optbtn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;flex-wrap:wrap}
 .head .name{flex:1 1 160px}
 .name{font-family:"Chakra Petch";font-weight:700;font-size:clamp(26px,3.4vw,36px);background:transparent;border:1.5px solid transparent;padding:2px 6px;margin-left:-7px;color:var(--c);min-height:48px}
@@ -195,7 +198,7 @@ dialog.stats-d{width:min(980px,calc(100vw - 32px));max-height:min(88vh,900px);ov
 .rdt{font-family:"Chakra Petch";font-weight:600}
 .rds b{font-family:"Chakra Petch";white-space:nowrap}
 .badge{font-size:13px;padding:2px 10px;border-radius:99px;border:1.5px solid var(--ink);white-space:nowrap;justify-self:start}
-.badge.w-a{background:var(--a);color:#fff}.badge.w-b{background:var(--b);color:#fff}
+.badge.w-a{background:var(--a);color:#fff}.badge.w-b{background:var(--b);color:#fff}.badge.w-c{background:var(--lg);color:#fff}
 .rd .mt{font-size:13px;color:var(--mute);text-align:right}
 .rdb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:4px 14px 14px;border-top:1px dashed var(--line)}
 .rdb h4{margin:10px 0 6px;font-family:"Chakra Petch"}
@@ -259,7 +262,7 @@ dialog.wallet-d{width:min(1000px,calc(100vw - 32px));max-height:min(90vh,940px);
   .brow{grid-template-columns:minmax(0,1fr) auto 32px}.brow .bt{grid-column:1/-1;grid-row:2}
 }
 
-/* logs: knowledge catch-up between Peter and Tinashe */
+/* logs: knowledge catch-up between Peter and Kata */
 .sky .wrap>.logsbtn{top:calc(env(safe-area-inset-top,0px) + 144px);background:var(--lg);color:#fff;border-color:var(--ink)}
 dialog.logs-d{width:min(1000px,calc(100vw - 32px));max-height:min(90vh,940px);overflow:auto;padding:0;--c:var(--lg)}
 #lBody{padding:16px 22px 28px}
@@ -352,11 +355,15 @@ table.it tfoot td{border-top:1.5px solid var(--ink);border-bottom:0;font-weight:
     <div class="landbtns">
       <button class="landbtn" style="--c:var(--a)" data-enter="a">Proud</button>
       <button class="landbtn" style="--c:var(--b)" data-enter="b">Peter</button>
-      <button class="landbtn" style="--c:var(--lg)" data-enter="c">Tinashe</button>
+      <button class="landbtn" style="--c:var(--lg)" data-enter="c">Kata</button>
     </div>
   </section>
 
   <section class="wrap duel" id="moneyDuel" aria-label="This round" hidden>
+    <div class="opptoggle" id="opptoggle" hidden>
+      <button class="optbtn" data-opp="a">vs Proud</button>
+      <button class="optbtn" data-opp="c">vs Kata</button>
+    </div>
     <p class="round" id="roundLbl"></p>
     <div class="totals">
       <div class="l"><div class="who" id="tnA">Proud · harvest</div><div class="fig-n" id="totA">$0</div></div>
@@ -373,12 +380,6 @@ table.it tfoot td{border-top:1.5px solid var(--ink);border-bottom:0;font-weight:
   </section>
 
   <section class="wrap cols" id="cols" hidden></section>
-
-  <section class="wrap" id="knowHome" aria-label="Knowledge catch-up" hidden>
-    <h2 style="font-family:'Chakra Petch';font-size:clamp(24px,4vw,32px);margin:18px 0 4px">学 Tinashe <span style="color:var(--mute);font-weight:400">対</span> Peter</h2>
-    <p class="tag" id="lSyncHome" style="margin:0 0 18px">A daily catch-up on what you've learnt.</p>
-    <div id="knowBody"></div>
-  </section>
 </main>
 
 <footer>
@@ -455,7 +456,7 @@ table.it tfoot td{border-top:1.5px solid var(--ink);border-bottom:0;font-weight:
 
 <dialog id="logs" class="logs-d" aria-labelledby="lT">
   <div class="sthead"><h2 id="lT">学 Logs</h2><button data-lclose>Close</button></div>
-  <p id="lSync">A daily catch-up between Peter and Tinashe on what they've learnt. Kept in the relay, not in the public repo.</p>
+  <p id="lSync">A daily catch-up between Peter and Kata on what they've learnt. Kept in the relay, not in the public repo.</p>
   <div id="lBody"></div>
 </dialog>
 
@@ -476,10 +477,17 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const enc=s=>{const b=new TextEncoder().encode(s);let x='';b.forEach(c=>x+=String.fromCharCode(c));return btoa(x)};
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
 const NOW=key(monday(new Date()));
-const KANJI={a:'誇',b:'喜'};
-let week=NOW,sha=null,data={names:{a:'Proud',b:'TrueJoy'},currency:'$',items:[],meetings:[]};
+const KANJI={a:'誇',b:'喜',c:'輝'};
+const KATA_START=new Date(2027,0,2).getTime();
+const pvar=p=>p==='c'?'--lg':'--'+p; // Kata's duel colour is the Logs green, not a dedicated --c (that name's already a local override everywhere)
+let week=NOW,sha=null,data={names:{a:'Proud',b:'TrueJoy',c:'Kata'},currency:'$',items:[],meetings:[]};
 const WORKER="https://kasegi.kasegi-worker.workers.dev";
 let sess=null;try{sess=JSON.parse(ls.get("kasegi-session")||"null")}catch(e){}
+let activeOpp=ls.get('kasegi-opp')==='c'?'c':'a';
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-opp]');if(!b)return;
+  activeOpp=b.dataset.opp;ls.set('kasegi-opp',activeOpp);render();
+});
 const canEdit=p=>!!(sess&&!sess.mustChange&&(p==null||sess.player===p));
 const setSess=s=>{sess=s;ls.set("kasegi-session",s?JSON.stringify(s):null);render();if(s&&!s.mustChange){flush();wFlush()}};
 
@@ -516,7 +524,7 @@ const sync=(t,c)=>{const s=$('sync');s.textContent=t;s.className=c||''};
 })();
 
 /* ---------- data: offline-first. Last copy lives on the device; edits queue until the relay is reachable ---------- */
-const norm=d=>({names:{a:"Proud",b:"TrueJoy"},currency:"$",items:[],meetings:[],...d});
+const norm=d=>({currency:"$",items:[],meetings:[],...d,names:{a:"Proud",b:"TrueJoy",c:"Kata",...(d&&d.names)}});
 const LS_DATA="kasegi-data",LS_PEND="kasegi-pending";
 const readJ=k=>{try{return JSON.parse(ls.get(k)||"null")}catch(e){return null}};
 const pending=()=>readJ(LS_PEND);
@@ -590,15 +598,15 @@ function roundOf(t){
   return{start:s,end:e,key:key(s),last:new Date(e.getFullYear(),e.getMonth(),e.getDate()-1)};
 }
 const inR=(x,r)=>x.ts>=r.start.getTime()&&x.ts<r.end.getTime();
-const held=dk=>data.meetings.find(m=>m.date===dk);
-function state(){
+const held=(dk,opp)=>data.meetings.find(m=>m.date===dk&&(m.pair||'a')===opp);
+function state(opp){
   const t=day0(new Date()),ms=firstSun(t.getFullYear(),t.getMonth());
-  const today=t.getTime()===ms.getTime(),mk=key(ms),done=held(mk);
+  const today=t.getTime()===ms.getTime(),mk=key(ms),done=held(mk,opp);
   const reviewing=today&&!done;
   const round=reviewing?roundOf(ms.getTime()-1):roundOf(Date.now());
   return{t,ms,mk,today,done,reviewing,round};
 }
-function meeting(S,A,B){
+function meeting(S,A,B,opp){
   const m=$('meet');m.classList.toggle('due',S.reviewing);
   const nx=S.round.end,n=Math.round((nx-S.t)/864e5);
   let mid,side;
@@ -608,55 +616,64 @@ function meeting(S,A,B){
   }else{
     const by=S.done?data.names[S.done.by]||'':'';
     mid=`<h2>Monthly meeting</h2><div class="d">${S.today&&S.done?`Held today, confirmed by <b>${esc(by)}</b>. New round started. `:''}Next: <b>${esc(fmtD(nx,{weekday:'long',day:'numeric',month:'long'}))}</b><span class="when${n<=1?' now':''}">${n===1?'Tomorrow':'in '+n+' days'}</span></div>`;
-    side=`<div class="since">This round ends at the meeting<br>${esc(data.names.a)} <b>${esc(money(A))}</b> · ${esc(data.names.b)} <b>${esc(money(B))}</b></div>`;
+    side=`<div class="since">This round ends at the meeting<br>${esc(data.names[opp])} <b>${esc(money(A))}</b> · ${esc(data.names.b)} <b>${esc(money(B))}</b></div>`;
   }
   $('mtMid').innerHTML=mid;$('mtSide').innerHTML=side;
   const btn=$('mtDone');
   if(btn)btn.onclick=()=>{
     if(!btn.classList.contains('sure')){btn.classList.add('sure');btn.textContent='Tap again to confirm';return}
-    const r=S.round,a=sumOf(x=>x.owner==='a'&&inR(x,r)),b=sumOf(x=>x.owner==='b'&&inR(x,r));
-    save('Meeting held '+S.mk,d=>{if(!d.meetings.some(m=>m.date===S.mk))d.meetings.push({date:S.mk,by:sess.player,ts:Date.now(),a,b})});
+    const r=S.round,a=sumOf(x=>x.owner===opp&&inR(x,r)),b=sumOf(x=>x.owner==='b'&&inR(x,r));
+    save('Meeting held '+S.mk,d=>{if(!d.meetings.some(m=>m.date===S.mk&&(m.pair||'a')===opp))d.meetings.push({date:S.mk,pair:opp,by:sess.player,ts:Date.now(),[opp]:a,b})});
   };
 }
 function appView(){
   if(!sess||sess.mustChange)return'landing';
-  return sess.player==='c'?'knowledge':'money';
+  return'money';
+}
+function currentOpp(){
+  if(sess.player==='c')return'c';
+  if(sess.player==='a')return'a';
+  return activeOpp;
 }
 function render(){
   const view=appView();
   $('landing').querySelector('[data-enter="a"]').textContent=data.names.a;
   $('landing').querySelector('[data-enter="b"]').textContent=data.names.b;
+  $('landing').querySelector('[data-enter="c"]').textContent=data.names.c;
   $('landing').hidden=view!=='landing';
   $('moneyDuel').hidden=view!=='money';
   $('cols').hidden=view!=='money';
-  $('knowHome').hidden=view!=='knowledge';
   $('statsBtn').hidden=view!=='money';
   $('walletBtn').hidden=!(view==='money'&&sess.player==='b');
-  $('logsBtn').hidden=!(view==='money'&&sess.player==='b');
+  $('logsBtn').hidden=!(view==='money'&&LOG_PLAYERS.includes(sess.player));
   $('cycleNav').hidden=view!=='money';
   $('curRow').hidden=view!=='money';
-  $('me').textContent=sess?'As '+(sess.player==='c'?LOG_NAMES.c:data.names[sess.player]):'';
+  $('me').textContent=sess?'As '+data.names[sess.player]:'';
   $('keyBtn').hidden=!!sess;$('pwBtn').hidden=!sess;$('outBtn').hidden=!sess;
-  if(view!=='knowledge')knowLoaded=false;
-  if(view==='knowledge')return drawKnowHome();
   if(view!=='money')return;
+  const opp=currentOpp();
+  $('opptoggle').hidden=sess.player!=='b';
+  [...$('opptoggle').children].forEach(b=>{b.classList.toggle('active',b.dataset.opp===opp);b.textContent='vs '+data.names[b.dataset.opp]});
   const d=pk(week),end=new Date(d);end.setDate(end.getDate()+6);
   $('cycleLabel').innerHTML=`Week ${isoWeek(d)}<small>${esc(short(d))} – ${esc(short(end))}</small>`;
   $('now').hidden=week===NOW;$('next').disabled=week>=NOW;
   $('cur').value=data.currency;$('cur').disabled=!canEdit();
-  const S=state(),r=S.round;
-  const A=sumOf(x=>x.owner==='a'&&inR(x,r)),B=sumOf(x=>x.owner==='b'&&inR(x,r));
+  const S=state(opp),r=S.round;
+  const A=sumOf(x=>x.owner===opp&&inR(x,r)),B=sumOf(x=>x.owner==='b'&&inR(x,r));
   $('roundLbl').textContent=(S.reviewing?'Round under review · ':'This round · ')+short(r.start)+' – '+short(r.last);
-  $('tnA').textContent=data.names.a;$('tnB').textContent=data.names.b;
+  $('tnA').textContent=data.names[opp];$('tnB').textContent=data.names.b;
   $('totA').textContent=money(A);$('totB').textContent=money(B);
+  $('totA').style.color=opp==='c'?'var(--lg)':'';
+  $('barA').style.background=opp==='c'?'repeating-linear-gradient(135deg,var(--lg) 0 8px,color-mix(in srgb,var(--lg) 82%,#fff) 8px 12px)':'';
   const pa=A+B?A/(A+B)*100:50;$('barA').style.width=pa+'%';$('barB').style.width=(100-pa)+'%';
-  $('verdict').innerHTML=`<span>${esc(A===B?(A?'Dead level.':'Fresh round. Nobody has drawn first blood.'):`${A>B?data.names.a:data.names.b} leads the round by ${money(Math.abs(A-B))}.`)}</span>`;
-  meeting(S,A,B);
-  $('cols').innerHTML=['a','b'].map(p=>col(p,r)).join('');
+  $('verdict').innerHTML=`<span>${esc(A===B?(A?'Dead level.':'Fresh round. Nobody has drawn first blood.'):`${A>B?data.names[opp]:data.names.b} leads the round by ${money(Math.abs(A-B))}.`)}</span>`;
+  meeting(S,A,B,opp);
+  $('cols').innerHTML=[opp,'b'].map(p=>col(p,r)).join('');
   if($('stats').open)stats();
 }
 function col(p,r){
   const mine=canEdit(p),ro=mine?'':' disabled';
+  const locked=p==='c'&&Date.now()<KATA_START;
   const list=data.items.filter(x=>x.owner===p&&x.week===week).sort((a,b)=>b.ts-a.ts);
   const wk=list.reduce((s,x)=>s+(+x.amount||0),0),rd=sumOf(x=>x.owner===p&&inR(x,r));
   const rows=list.map(x=>`<article class="item${mine?' mine':''}"${mine?` data-edit="${esc(x.id)}" tabindex="0" role="button" aria-label="Edit ${esc(x.name)}"`:''}>
@@ -667,7 +684,8 @@ function col(p,r){
   return `<div class="col ${p}">
     <div class="head"><input class="name" data-name="${p}" value="${esc(data.names[p])}" maxlength="24" aria-label="Player name"${ro}><span class="kanji">${KANJI[p]}</span></div>
     <div class="sub"><span>This week <b>${esc(money(wk))}</b></span><span>This round <b>${esc(money(rd))}</b></span><span>Items <b>${list.length}</b></span></div>
-    ${mine?`<button class="add" data-add="${p}">+ Add item</button>`:''}
+    ${mine&&!locked?`<button class="add" data-add="${p}">+ Add item</button>`:''}
+    ${locked?`<p class="quiet">Starts 2 January 2027.</p>`:''}
     ${rows||`<p class="quiet">Nothing logged this week.</p>`}
   </div>`;
 }
@@ -676,48 +694,49 @@ function col(p,r){
 const PAID=x=>x.paid!=null?+x.paid:+x.amount||0, COST=x=>+x.cost||0, NET=x=>PAID(x)-COST(x);
 const tot=items=>({paid:items.reduce((s,x)=>s+PAID(x),0),cost:items.reduce((s,x)=>s+COST(x),0),net:items.reduce((s,x)=>s+NET(x),0),n:items.length});
 function stats(){
-  const S=state(),first=data.items.length?Math.min(...data.items.map(x=>x.ts)):Date.now();
+  const opp=currentOpp(),S=state(opp),pairItems=data.items.filter(x=>x.owner===opp||x.owner==='b');
+  const first=pairItems.length?Math.min(...pairItems.map(x=>x.ts)):Date.now();
   const rounds=[];let r=roundOf(first);
   while(r.start<=S.round.start){rounds.push(r);r=roundOf(r.end.getTime())}
   const rows=rounds.map(r=>{
-    const ia=data.items.filter(x=>x.owner==='a'&&inR(x,r)),ib=data.items.filter(x=>x.owner==='b'&&inR(x,r));
-    const A=tot(ia),B=tot(ib),live=r.key===S.round.key,m=held(key(r.end));
-    return{r,ia,ib,A,B,a:A.net,b:B.net,live,m,win:live||A.net===B.net?null:A.net>B.net?'a':'b'};
+    const ia=data.items.filter(x=>x.owner===opp&&inR(x,r)),ib=data.items.filter(x=>x.owner==='b'&&inR(x,r));
+    const A=tot(ia),B=tot(ib),live=r.key===S.round.key,m=held(key(r.end),opp);
+    return{r,ia,ib,A,B,a:A.net,b:B.net,live,m,win:live||A.net===B.net?null:A.net>B.net?opp:'b'};
   });
-  const done=rows.filter(x=>!x.live),wins={a:done.filter(x=>x.win==='a').length,b:done.filter(x=>x.win==='b').length};
-  const all={a:tot(data.items.filter(x=>x.owner==='a')),b:tot(data.items.filter(x=>x.owner==='b'))};
-  const best=[...data.items].sort((x,y)=>NET(y)-NET(x))[0];
+  const done=rows.filter(x=>!x.live),wins={[opp]:done.filter(x=>x.win===opp).length,b:done.filter(x=>x.win==='b').length};
+  const all={[opp]:tot(pairItems.filter(x=>x.owner===opp)),b:tot(pairItems.filter(x=>x.owner==='b'))};
+  const best=[...pairItems].sort((x,y)=>NET(y)-NET(x))[0];
   const max=Math.max(1,...rows.map(x=>Math.max(x.a,x.b,0)));
   const nm=p=>esc(data.names[p]),M=v=>esc(money(v)),pct=t=>t.paid?Math.round(t.net/t.paid*100)+'%':'—';
-  const tile=(l,v,c)=>`<div class="tile"${c?` style="--c:var(--${c})"`:''}><span>${l}</span><b>${v}</b></div>`;
-  const sumRow=(p,t,w)=>`<tr><th scope="row" style="color:var(--${p})">${nm(p)}</th><td>${t.n}</td><td>${M(t.paid)}</td><td>${M(t.cost)}</td><td class="net">${M(t.net)}</td><td>${pct(t)}</td>${w==null?'':`<td>${w}</td>`}</tr>`;
+  const tile=(l,v,c)=>`<div class="tile"${c?` style="--c:var(${pvar(c)})"`:''}><span>${l}</span><b>${v}</b></div>`;
+  const sumRow=(p,t,w)=>`<tr><th scope="row" style="color:var(${pvar(p)})">${nm(p)}</th><td>${t.n}</td><td>${M(t.paid)}</td><td>${M(t.cost)}</td><td class="net">${M(t.net)}</td><td>${pct(t)}</td>${w==null?'':`<td>${w}</td>`}</tr>`;
   const itemTable=(items,p)=>items.length?`<div class="scroll"><table class="it"><thead><tr><th>Date</th><th>Project</th><th>Paid</th><th>Costs</th><th>Net</th></tr></thead><tbody>
-      ${items.sort((x,y)=>x.ts-y.ts).map(x=>`<tr><td class="dt">${esc(fmtD(new Date(x.ts),{day:'numeric',month:'short'}))}</td><td class="pn">${esc(x.name)}${x.desc?`<small>${esc(x.desc)}</small>`:''}</td><td>${M(PAID(x))}</td><td>${M(COST(x))}</td><td class="net" style="color:var(--${p})">${M(NET(x))}</td></tr>`).join('')}
+      ${items.sort((x,y)=>x.ts-y.ts).map(x=>`<tr><td class="dt">${esc(fmtD(new Date(x.ts),{day:'numeric',month:'short'}))}</td><td class="pn">${esc(x.name)}${x.desc?`<small>${esc(x.desc)}</small>`:''}</td><td>${M(PAID(x))}</td><td>${M(COST(x))}</td><td class="net" style="color:var(${pvar(p)})">${M(NET(x))}</td></tr>`).join('')}
       </tbody><tfoot><tr><td></td><td>Total</td>${(t=>`<td>${M(t.paid)}</td><td>${M(t.cost)}</td><td class="net">${M(t.net)}</td>`)(tot(items))}</tr></tfoot></table></div>`:`<p class="quiet">Nothing logged</p>`;
   $('stBody').innerHTML=`
     <div class="tiles">
-      ${tile('Rounds won · '+nm('a'),wins.a,'a')}${tile('Rounds won · '+nm('b'),wins.b,'b')}
-      ${tile('Meetings held',data.meetings.length)}
+      ${tile('Rounds won · '+nm(opp),wins[opp],opp)}${tile('Rounds won · '+nm('b'),wins.b,'b')}
+      ${tile('Meetings held',data.meetings.filter(m=>(m.pair||'a')===opp).length)}
       ${tile('Best project (net)',best?M(NET(best))+`<small>${esc(best.name)} · ${nm(best.owner)}</small>`:'—')}
-      ${tile('Paid by clients · all time',M(all.a.paid+all.b.paid))}
-      ${tile('Spent on projects · all time',M(all.a.cost+all.b.cost))}
+      ${tile('Paid by clients · all time',M(all[opp].paid+all.b.paid))}
+      ${tile('Spent on projects · all time',M(all[opp].cost+all.b.cost))}
     </div>
     <h3 class="sth">All time</h3>
     <div class="scroll"><table class="sum"><thead><tr><th>Player</th><th>Items</th><th>Paid by clients</th><th>Used for projects</th><th>Net gained</th><th>Margin</th><th>Rounds won</th></tr></thead>
-      <tbody>${sumRow('a',all.a,wins.a)}${sumRow('b',all.b,wins.b)}</tbody></table></div>
+      <tbody>${sumRow(opp,all[opp],wins[opp])}${sumRow('b',all.b,wins.b)}</tbody></table></div>
     <h3 class="sth">Net gained, round by round</h3>
-    <div class="chart">${rows.slice(-12).map(x=>`<div class="cb"><div class="bars"><i style="height:${Math.max(0,x.a)/max*100}%;background:var(--a)" title="${nm('a')} ${M(x.a)}"></i><i style="height:${Math.max(0,x.b)/max*100}%;background:var(--b)" title="${nm('b')} ${M(x.b)}"></i></div><span>${esc(fmtD(x.r.start,{month:'short'}))}</span></div>`).join('')}</div>
-    <p class="legend"><i style="background:var(--a)"></i>${nm('a')} <i style="background:var(--b)"></i>${nm('b')} <span>Each pair is one round, meeting to meeting. Net = paid by client minus used for project.</span></p>
+    <div class="chart">${rows.slice(-12).map(x=>`<div class="cb"><div class="bars"><i style="height:${Math.max(0,x.a)/max*100}%;background:var(${pvar(opp)})" title="${nm(opp)} ${M(x.a)}"></i><i style="height:${Math.max(0,x.b)/max*100}%;background:var(--b)" title="${nm('b')} ${M(x.b)}"></i></div><span>${esc(fmtD(x.r.start,{month:'short'}))}</span></div>`).join('')}</div>
+    <p class="legend"><i style="background:var(${pvar(opp)})"></i>${nm(opp)} <i style="background:var(--b)"></i>${nm('b')} <span>Each pair is one round, meeting to meeting. Net = paid by client minus used for project.</span></p>
     <h3 class="sth">Past records</h3>
     ${rows.slice().reverse().map(x=>`<details class="rd"${x.live?' open':''}>
       <summary><span class="rdt">${esc(short(x.r.start))} – ${esc(short(x.r.last))}</span>
-        <span class="rds"><b style="color:var(--a)">${M(x.a)}</b> · <b style="color:var(--b)">${M(x.b)}</b> <small>net</small></span>
+        <span class="rds"><b style="color:var(${pvar(opp)})">${M(x.a)}</b> · <b style="color:var(--b)">${M(x.b)}</b> <small>net</small></span>
         <span class="badge${x.win?' w-'+x.win:''}">${x.live?(S.reviewing?'Under review':'In progress'):x.win?nm(x.win)+' won':'Tied'}</span>
         <span class="mt">${x.live?'':x.m?'✓ Meeting held':'Meeting not confirmed'}</span></summary>
       <div class="rdin">
         <div class="scroll"><table class="sum"><thead><tr><th>Player</th><th>Items</th><th>Paid by clients</th><th>Used for projects</th><th>Net gained</th><th>Margin</th></tr></thead>
-          <tbody>${sumRow('a',x.A)}${sumRow('b',x.B)}</tbody></table></div>
-        <div class="rdb"><div><h4 style="color:var(--a)">${nm('a')}</h4>${itemTable(x.ia,'a')}</div><div><h4 style="color:var(--b)">${nm('b')}</h4>${itemTable(x.ib,'b')}</div></div>
+          <tbody>${sumRow(opp,x.A)}${sumRow('b',x.B)}</tbody></table></div>
+        <div class="rdb"><div><h4 style="color:var(${pvar(opp)})">${nm(opp)}</h4>${itemTable(x.ia,opp)}</div><div><h4 style="color:var(--b)">${nm('b')}</h4>${itemTable(x.ib,'b')}</div></div>
       </div>
     </details>`).join('')}`;
 }
@@ -728,7 +747,7 @@ $('stats').addEventListener('click',e=>{if(e.target.closest('[data-stclose]')||e
 const tk=$('ticket');let tkP=null,tkId=null;
 function openTicket(p,id){
   tkP=p;tkId=id||null;const x=id&&data.items.find(i=>i.id===id);
-  tk.style.setProperty('--c',p==='a'?'var(--a)':'var(--b)');
+  tk.style.setProperty('--c',p==='a'?'var(--a)':p==='c'?'var(--lg)':'var(--b)');
   $('tkK').textContent=KANJI[p];$('tkWho').textContent=data.names[p];
   $('tkT').textContent=x?'Edit item':'New item';
   $('tkName').value=x?x.name:'';$('tkPaid').value=x?PAID(x):'';$('tkCost').value=x&&COST(x)?COST(x):'';$('tkDesc').value=x?x.desc||'':'';
@@ -884,14 +903,13 @@ $('wPrev').onclick=()=>{wMonth=shiftMonth(wMonth,-1);drawWallet()};
 $('wNext').onclick=()=>{wMonth=shiftMonth(wMonth,1);drawWallet()};
 $('walletBtn').onclick=openWallet;
 
-/* ---------- logs: knowledge catch-up between Peter (TrueJoy) and Tinashe, private like the wallet ---------- */
-const LOG_PLAYERS=['b','c'],LOG_NAMES={b:'Peter',c:'Tinashe'};
+/* ---------- logs: knowledge catch-up between Peter and Kata, private like the wallet ---------- */
+const LOG_PLAYERS=['b','c'];
 const canLogFor=p=>!!sess&&!sess.mustChange&&(sess.player===p||(sess.player==='b'&&p==='c'));
 let lg=null,lBusy=Promise.resolve();
 const lv=$('logs');
 const LS_LOG="kasegi-logs",LS_LPEND="kasegi-lpending";
-function setLSync(t){const el=sess&&sess.player==='c'?$('lSyncHome'):$('lSync');if(el)el.textContent=t}
-function logsTarget(){return sess&&sess.player==='c'?$('knowBody'):$('lBody')}
+function setLSync(t){$('lSync').textContent=t}
 async function loadLogs(){
   const local=readJ(LS_LPEND)||readJ(LS_LOG);
   if(local){lg=local;drawLogs()}
@@ -899,7 +917,7 @@ async function loadLogs(){
   try{lg=(await call('/logs',{token:sess.token})).logs;ls.set(LS_LOG,JSON.stringify(lg));drawLogs();setLSync('Private · in sync')}
   catch(e){
     if(e.offline&&local){setLSync('Offline · showing the copy on this phone');return}
-    if(!local){const t=logsTarget();if(t)t.innerHTML=`<p class="err">${esc(e.offline?"You're offline and this phone has no copy yet. Open it once while online.":e.message)}</p>`}
+    if(!local)$('lBody').innerHTML=`<p class="err">${esc(e.offline?"You're offline and this phone has no copy yet. Open it once while online.":e.message)}</p>`;
     if(e.status===401){setSess(null);if(lv.open)lv.close();openGate()}
   }
 }
@@ -908,13 +926,6 @@ async function openLogs(){
   if(lg)drawLogs();else $('lBody').innerHTML='<p class="quiet">Opening logs…</p>';
   lv.showModal();
   await loadLogs();
-}
-let knowLoaded=false;
-function drawKnowHome(){
-  if(lg)drawLogs();else $('knowBody').innerHTML='<p class="quiet">Opening…</p>';
-  if(knowLoaded)return;
-  knowLoaded=true;
-  loadLogs();
 }
 function lSave(fn){fn(lg);ls.set(LS_LPEND,JSON.stringify(lg));ls.set(LS_LOG,JSON.stringify(lg));drawLogs();lFlush()}
 function lFlush(){
@@ -936,7 +947,7 @@ function logsHTML(){
   const col=p=>{
     const mine=canLogFor(p),list=entries.filter(x=>x.owner===p);
     const rows=list.map(x=>`<div class="lentry"><div class="lt"><h4>${esc(x.title)}</h4>${mine?`<button class="x" data-dele="${esc(x.id)}" aria-label="Delete">×</button>`:''}</div>${x.desc?`<p>${esc(x.desc)}</p>`:''}<span class="ld">${esc(fmtD(pk(x.date),{weekday:'short',day:'numeric',month:'short'}))}</span></div>`).join('');
-    return `<section><h3 class="sth" style="color:var(--lg)">${esc(LOG_NAMES[p])}</h3>
+    return `<section><h3 class="sth" style="color:var(--lg)">${esc(data.names[p])}</h3>
       ${mine?`<form class="lmini" data-entry="${p}"><input class="lTitle" maxlength="80" placeholder="What did you learn?" required aria-label="Title"><input class="lDesc" maxlength="300" placeholder="Short description (optional)" aria-label="Description"><button>Add</button></form>`:''}
       ${rows||'<p class="quiet">Nothing logged yet.</p>'}
     </section>`;
@@ -959,11 +970,11 @@ function logsHTML(){
   const show3=sess&&sess.player!=='c';
   return `
     <div class="lcols">${col('b')}${col('c')}</div>
-    ${show3?`<h3 class="sth" style="color:var(--lg)">${esc(LOG_NAMES.b)}'s 3 things today</h3>${check}`:''}`;
+    ${show3?`<h3 class="sth" style="color:var(--lg)">${esc(data.names.b)}'s 3 things today</h3>${check}`:''}`;
 }
 function drawLogs(){
   if(!lg)return;
-  const t=logsTarget();if(t)t.innerHTML=logsHTML();
+  $('lBody').innerHTML=logsHTML();
 }
 document.addEventListener('submit',e=>{
   const f=e.target.closest('[data-entry]');if(!f)return;
@@ -1006,15 +1017,21 @@ let recStream=null,recMedia=null,recChunks=[];
 async function toggleRec(){
   const btn=$('lRecBtn');
   if(recMedia&&recMedia.state==='recording'){recMedia.stop();return}
-  try{recStream=await navigator.mediaDevices.getUserMedia({audio:true})}
-  catch(e){alert('Microphone access is needed to record.');return}
-  recChunks=[];recMedia=new MediaRecorder(recStream);
-  recMedia.ondataavailable=e=>recChunks.push(e.data);
+  try{
+    recStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    recMedia=new MediaRecorder(recStream);
+  }catch(e){alert('Could not start recording: '+(e.message||e.name||'microphone unavailable'));return}
+  recChunks=[];
+  recMedia.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
+  recMedia.onerror=e=>{alert('Recording error: '+((e.error&&e.error.message)||'unknown'));btn.classList.remove('on');btn.textContent='● Record'};
   recMedia.onstop=()=>{
     recStream.getTracks().forEach(t=>t.stop());btn.classList.remove('on');btn.textContent='● Record';
-    const blob=new Blob(recChunks,{type:'audio/webm'});
+    if(!recChunks.length){alert('No audio was captured. Try again.');return}
+    // label the Blob with what the recorder actually produced, not a guess — a mismatched label breaks playback
+    const blob=new Blob(recChunks,{type:recMedia.mimeType||'audio/webm'});
     if(blob.size>3000000){alert('That recording is too long to sync. Keep it under about a minute.');return}
     const reader=new FileReader();
+    reader.onerror=()=>alert('Could not process the recording.');
     reader.onload=()=>lSave(l=>l.recordings.push({id:uid(),owner:'b',audio:reader.result,date:todayKey(),ts:Date.now()}));
     reader.readAsDataURL(blob);
   };
@@ -1026,7 +1043,7 @@ async function toggleRec(){
 /* ---------- login ---------- */
 const gate=$("gate");
 const openGate=p=>{$("loginForm").hidden=false;$("pwForm").hidden=true;$("lgErr").textContent="";
-  $("lgP").innerHTML=["a","b","c"].map(k=>`<option value="${k}">${esc(k==='c'?'Tinashe':data.names[k])}</option>`).join("");if(p)$("lgP").value=p;
+  $("lgP").innerHTML=["a","b","c"].map(k=>`<option value="${k}">${esc(data.names[k])}</option>`).join("");if(p)$("lgP").value=p;
   $("lgPw").value="";if(!gate.open)gate.showModal();$("lgPw").focus()};
 const openPw=forced=>{$("loginForm").hidden=true;$("pwForm").hidden=false;$("pwErr").textContent="";
   $("pwWhy").textContent=forced?"First time in. Swap the default password for your own. You will use it from now on.":"Change your password.";
