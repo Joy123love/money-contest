@@ -18,7 +18,7 @@
    COLOUR lavender-mist ground, deep indigo ink, sakura magenta (left), teal (right), vermilion sun, butter-yellow highlight
    TYPE Chakra Petch for figures and headings + Zen Kaku Gothic New for text and kanji
    LAYOUT art band with title; duel bar; two tinted columns (left/right player), stacked on phone */
-:root{color-scheme:light;--bg:#efeaf7;--bg2:#fbf9fe;--ink:#1d1838;--mute:#5f587d;--line:#d3c9e6;--a:#d81b6f;--aw:#fbe3ee;--b:#00858f;--bw:#dcf1ef;--sun:#ff5a36;--hi:#ffd166}
+:root{color-scheme:light;--bg:#efeaf7;--bg2:#fbf9fe;--ink:#1d1838;--mute:#5f587d;--line:#d3c9e6;--a:#d81b6f;--aw:#fbe3ee;--b:#00858f;--bw:#dcf1ef;--sun:#ff5a36;--hi:#ffd166;--lg:#1f8a4c;--lgw:#def5e7}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -46,6 +46,12 @@ h1{font-size:clamp(38px,6vw,64px);font-weight:700;color:var(--ink)}
 .cycle button{border-color:transparent;min-width:44px;padding:0 12px}
 #cycleLabel{font-family:"Chakra Petch";font-weight:600;white-space:nowrap;padding:0 6px}
 #cycleLabel small{color:var(--mute);font-weight:400;margin-left:6px}
+
+/* landing: who's logging in */
+.landing{padding-block:10px 40px}
+.landbtns{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 0}
+.landbtn{min-height:56px;padding:0 28px;font-family:"Chakra Petch";font-weight:700;font-size:18px;border:2px solid var(--c);color:var(--c);background:var(--bg2)}
+.landbtn:hover:not(:disabled){box-shadow:4px 4px 0 var(--c)}
 
 /* duel bar */
 .duel{padding-block:30px 10px}
@@ -253,6 +259,41 @@ dialog.wallet-d{width:min(1000px,calc(100vw - 32px));max-height:min(90vh,940px);
   .brow{grid-template-columns:minmax(0,1fr) auto 32px}.brow .bt{grid-column:1/-1;grid-row:2}
 }
 
+/* logs: knowledge catch-up between Peter and Tinashe */
+.sky .wrap>.logsbtn{top:calc(env(safe-area-inset-top,0px) + 144px);background:var(--lg);color:#fff;border-color:var(--ink)}
+dialog.logs-d{width:min(1000px,calc(100vw - 32px));max-height:min(90vh,940px);overflow:auto;padding:0;--c:var(--lg)}
+#lBody{padding:16px 22px 28px}
+.lcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.lmini{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:10px}
+@media(max-width:480px){.lmini{grid-template-columns:minmax(0,1fr)}}
+.lentry{padding:8px 0;border-top:1px dashed var(--line)}
+.lentry .lt{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.lentry h4{font-family:"Chakra Petch";font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.lentry p{margin:4px 0 0;font-size:14px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
+.lentry .ld{font-size:12px;color:var(--mute)}
+#lBody .x,#wBody .x{min-height:28px;padding:0 6px;border:0;background:transparent;color:var(--mute);font-size:15px}
+#lBody .x:hover,#wBody .x:hover{box-shadow:none;transform:none;color:var(--sun)}
+#lBody .x.sure,#wBody .x.sure{color:#fff;background:var(--sun);font-size:12px}
+.cl3{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.cl3 .ci{flex:1 1 140px;border:1.5px solid var(--ink);border-radius:3px;padding:10px 12px;background:var(--bg2);text-align:center;font-size:14px}
+.cl3 .ci.done{background:var(--lg);color:#fff;border-color:var(--lg)}
+.cl3 .ci b{display:block;font-family:"Chakra Petch";font-size:22px;margin-bottom:4px}
+.recbtn{background:var(--sun);color:#fff;border-color:var(--sun)}
+.recbtn.on{animation:lpulse 1s infinite}
+@keyframes lpulse{0%,100%{opacity:1}50%{opacity:.55}}
+.rrow{padding:8px 0;border-top:1px dashed var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rrow audio{flex:1 1 200px;min-width:0}
+.rrow .ld{font-size:12px;color:var(--mute);white-space:nowrap}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:8px}
+.pgrid figure{margin:0;position:relative}
+.pgrid img{width:100%;aspect-ratio:1;object-fit:cover;border:1.5px solid var(--ink);border-radius:3px;display:block}
+.pgrid figcaption{font-size:11px;color:var(--mute);text-align:center;margin-top:2px}
+.pgrid .x{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.55)!important;color:#fff!important;border-radius:50%;min-height:20px;width:20px;padding:0;font-size:12px;line-height:1}
+@media(max-width:760px){
+  .sky .wrap>.logsbtn{top:calc(env(safe-area-inset-top,0px) + 128px)}
+  .lcols{grid-template-columns:minmax(0,1fr);gap:4px}
+}
+
 /* paid / costs / net */
 .tk2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
 .tknet{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding:8px 12px;background:var(--bg);border:1.5px dashed var(--ink);border-radius:3px}
@@ -293,9 +334,10 @@ table.it tfoot td{border-top:1.5px solid var(--ink);border-bottom:0;font-weight:
       <div class="brand"><h1>Kasegi</h1><span class="jp" style="font-size:clamp(26px,4vw,40px)">稼ぎ</span></div>
       <p class="tag">Two players. One week at a time. Whatever you build on the side, log it here.</p>
     </div>
-    <button class="statsbtn" id="statsBtn">記録 Records</button>
-    <button class="statsbtn walletbtn" id="walletBtn">財布 Wallet</button>
-    <div class="cycle">
+    <button class="statsbtn" id="statsBtn" hidden>記録 Records</button>
+    <button class="statsbtn walletbtn" id="walletBtn" hidden>財布 Wallet</button>
+    <button class="statsbtn logsbtn" id="logsBtn" hidden>学 Logs</button>
+    <div class="cycle" id="cycleNav" hidden>
       <button id="prev" aria-label="Previous week">←</button>
       <span id="cycleLabel">Week</span>
       <button id="next" aria-label="Next week">→</button>
@@ -305,7 +347,16 @@ table.it tfoot td{border-top:1.5px solid var(--ink);border-bottom:0;font-weight:
 </header>
 
 <main>
-  <section class="wrap duel" aria-label="This round">
+  <section class="wrap landing" id="landing" aria-label="Login">
+    <p class="tag" style="margin:18px 0 14px">Who's logging in?</p>
+    <div class="landbtns">
+      <button class="landbtn" style="--c:var(--a)" data-enter="a">Proud</button>
+      <button class="landbtn" style="--c:var(--b)" data-enter="b">Peter</button>
+      <button class="landbtn" style="--c:var(--lg)" data-enter="c">Tinashe</button>
+    </div>
+  </section>
+
+  <section class="wrap duel" id="moneyDuel" aria-label="This round" hidden>
     <p class="round" id="roundLbl"></p>
     <div class="totals">
       <div class="l"><div class="who" id="tnA">Proud · harvest</div><div class="fig-n" id="totA">$0</div></div>
@@ -321,7 +372,13 @@ table.it tfoot td{border-top:1.5px solid var(--ink);border-bottom:0;font-weight:
     </div>
   </section>
 
-  <section class="wrap cols" id="cols"></section>
+  <section class="wrap cols" id="cols" hidden></section>
+
+  <section class="wrap" id="knowHome" aria-label="Knowledge catch-up" hidden>
+    <h2 style="font-family:'Chakra Petch';font-size:clamp(24px,4vw,32px);margin:18px 0 4px">学 Tinashe <span style="color:var(--mute);font-weight:400">対</span> Peter</h2>
+    <p class="tag" id="lSyncHome" style="margin:0 0 18px">A daily catch-up on what you've learnt.</p>
+    <div id="knowBody"></div>
+  </section>
 </main>
 
 <footer>
@@ -329,8 +386,8 @@ table.it tfoot td{border-top:1.5px solid var(--ink);border-bottom:0;font-weight:
     <div class="foot">
       <span id="sync">Loading…</span>
       <div class="row">
-        <label for="cur">Currency</label>
-        <select id="cur" style="width:auto"><option>$</option><option>£</option><option>€</option><option>¥</option><option>R</option><option>₦</option><option>₹</option></select>
+        <span id="curRow" style="display:contents"><label for="cur">Currency</label>
+        <select id="cur" style="width:auto"><option>$</option><option>£</option><option>€</option><option>¥</option><option>R</option><option>₦</option><option>₹</option></select></span>
         <span id="me"></span>
         <button id="keyBtn">入 Enter</button>
         <button id="pwBtn" hidden>鍵 Password</button>
@@ -394,6 +451,12 @@ table.it tfoot td{border-top:1.5px solid var(--ink);border-bottom:0;font-weight:
   <div class="sthead"><h2 id="wT">財布 Wallet</h2><div class="wnav"><button id="wPrev" aria-label="Previous month">←</button><span id="wMonth"></span><button id="wNext" aria-label="Next month">→</button></div><button data-wclose>Close</button></div>
   <p id="wSync">Private to TrueJoy. Kept in the relay, not in the public repo.</p>
   <div id="wBody"></div>
+</dialog>
+
+<dialog id="logs" class="logs-d" aria-labelledby="lT">
+  <div class="sthead"><h2 id="lT">学 Logs</h2><button data-lclose>Close</button></div>
+  <p id="lSync">A daily catch-up between Peter and Tinashe on what they've learnt. Kept in the relay, not in the public repo.</p>
+  <div id="lBody"></div>
 </dialog>
 
 <script>
@@ -555,13 +618,32 @@ function meeting(S,A,B){
     save('Meeting held '+S.mk,d=>{if(!d.meetings.some(m=>m.date===S.mk))d.meetings.push({date:S.mk,by:sess.player,ts:Date.now(),a,b})});
   };
 }
+function appView(){
+  if(!sess||sess.mustChange)return'landing';
+  return sess.player==='c'?'knowledge':'money';
+}
 function render(){
+  const view=appView();
+  $('landing').querySelector('[data-enter="a"]').textContent=data.names.a;
+  $('landing').querySelector('[data-enter="b"]').textContent=data.names.b;
+  $('landing').hidden=view!=='landing';
+  $('moneyDuel').hidden=view!=='money';
+  $('cols').hidden=view!=='money';
+  $('knowHome').hidden=view!=='knowledge';
+  $('statsBtn').hidden=view!=='money';
+  $('walletBtn').hidden=!(view==='money'&&sess.player==='b');
+  $('logsBtn').hidden=!(view==='money'&&sess.player==='b');
+  $('cycleNav').hidden=view!=='money';
+  $('curRow').hidden=view!=='money';
+  $('me').textContent=sess?'As '+(sess.player==='c'?LOG_NAMES.c:data.names[sess.player]):'';
+  $('keyBtn').hidden=!!sess;$('pwBtn').hidden=!sess;$('outBtn').hidden=!sess;
+  if(view!=='knowledge')knowLoaded=false;
+  if(view==='knowledge')return drawKnowHome();
+  if(view!=='money')return;
   const d=pk(week),end=new Date(d);end.setDate(end.getDate()+6);
   $('cycleLabel').innerHTML=`Week ${isoWeek(d)}<small>${esc(short(d))} – ${esc(short(end))}</small>`;
   $('now').hidden=week===NOW;$('next').disabled=week>=NOW;
   $('cur').value=data.currency;$('cur').disabled=!canEdit();
-  $('me').textContent=sess?'As '+(data.names[sess.player]||sess.player):'';
-  $('walletBtn').hidden=!!(sess&&sess.player!=='b');$('keyBtn').hidden=!!sess;$('pwBtn').hidden=!sess;$('outBtn').hidden=!sess;
   const S=state(),r=S.round;
   const A=sumOf(x=>x.owner==='a'&&inR(x,r)),B=sumOf(x=>x.owner==='b'&&inR(x,r));
   $('roundLbl').textContent=(S.reviewing?'Round under review · ':'This round · ')+short(r.start)+' – '+short(r.last);
@@ -583,7 +665,7 @@ function col(p,r){
       ${x.desc?`<p>${esc(x.desc)}</p>`:''}
       <span class="when">${esc(fmtD(new Date(x.ts),{weekday:'short',day:'numeric',month:'short'}))}</span></article>`).join('');
   return `<div class="col ${p}">
-    <div class="head"><input class="name" data-name="${p}" value="${esc(data.names[p])}" maxlength="24" aria-label="Player name"${ro}>${sess?'':`<button class="enter" data-enter="${p}">Enter as ${esc(data.names[p])}</button>`}<span class="kanji">${KANJI[p]}</span></div>
+    <div class="head"><input class="name" data-name="${p}" value="${esc(data.names[p])}" maxlength="24" aria-label="Player name"${ro}><span class="kanji">${KANJI[p]}</span></div>
     <div class="sub"><span>This week <b>${esc(money(wk))}</b></span><span>This round <b>${esc(money(rd))}</b></span><span>Items <b>${list.length}</b></span></div>
     ${mine?`<button class="add" data-add="${p}">+ Add item</button>`:''}
     ${rows||`<p class="quiet">Nothing logged this week.</p>`}
@@ -802,10 +884,148 @@ $('wPrev').onclick=()=>{wMonth=shiftMonth(wMonth,-1);drawWallet()};
 $('wNext').onclick=()=>{wMonth=shiftMonth(wMonth,1);drawWallet()};
 $('walletBtn').onclick=openWallet;
 
+/* ---------- logs: knowledge catch-up between Peter (TrueJoy) and Tinashe, private like the wallet ---------- */
+const LOG_PLAYERS=['b','c'],LOG_NAMES={b:'Peter',c:'Tinashe'};
+let lg=null,lBusy=Promise.resolve();
+const lv=$('logs');
+const LS_LOG="kasegi-logs",LS_LPEND="kasegi-lpending";
+function setLSync(t){const el=sess&&sess.player==='c'?$('lSyncHome'):$('lSync');if(el)el.textContent=t}
+function logsTarget(){return sess&&sess.player==='c'?$('knowBody'):$('lBody')}
+async function loadLogs(){
+  const local=readJ(LS_LPEND)||readJ(LS_LOG);
+  if(local){lg=local;drawLogs()}
+  if(readJ(LS_LPEND))return lFlush();
+  try{lg=(await call('/logs',{token:sess.token})).logs;ls.set(LS_LOG,JSON.stringify(lg));drawLogs();setLSync('Private · in sync')}
+  catch(e){
+    if(e.offline&&local){setLSync('Offline · showing the copy on this phone');return}
+    if(!local){const t=logsTarget();if(t)t.innerHTML=`<p class="err">${esc(e.offline?"You're offline and this phone has no copy yet. Open it once while online.":e.message)}</p>`}
+    if(e.status===401){setSess(null);if(lv.open)lv.close();openGate()}
+  }
+}
+async function openLogs(){
+  if(!sess||!LOG_PLAYERS.includes(sess.player)||sess.mustChange){openGate();return}
+  if(lg)drawLogs();else $('lBody').innerHTML='<p class="quiet">Opening logs…</p>';
+  lv.showModal();
+  await loadLogs();
+}
+let knowLoaded=false;
+function drawKnowHome(){
+  if(lg)drawLogs();else $('knowBody').innerHTML='<p class="quiet">Opening…</p>';
+  if(knowLoaded)return;
+  knowLoaded=true;
+  loadLogs();
+}
+function lSave(fn){fn(lg);ls.set(LS_LPEND,JSON.stringify(lg));ls.set(LS_LOG,JSON.stringify(lg));drawLogs();lFlush()}
+function lFlush(){
+  lBusy=lBusy.then(async()=>{
+    const l=readJ(LS_LPEND);if(!l||!sess)return;
+    if(!navigator.onLine){setLSync('Offline · saved on this phone, will sync');return}
+    setLSync('Syncing…');
+    try{const j=await call('/logs/save',{token:sess.token,logs:l});
+      if(JSON.stringify(readJ(LS_LPEND))===JSON.stringify(l)){ls.set(LS_LPEND,null);ls.set(LS_LOG,JSON.stringify(j.logs))}
+      setLSync('Saved privately · in sync')}
+    catch(e){setLSync(e.offline?'Offline · saved on this phone, will sync':'Not synced yet: '+e.message)}
+  });
+  return lBusy;
+}
+addEventListener("online",()=>lFlush());
+function logsHTML(){
+  const today=todayKey();
+  const entries=lg.entries.slice().sort((a,b)=>b.ts-a.ts);
+  const col=p=>{
+    const mine=canEdit(p),list=entries.filter(x=>x.owner===p);
+    const rows=list.map(x=>`<div class="lentry"><div class="lt"><h4>${esc(x.title)}</h4>${mine?`<button class="x" data-dele="${esc(x.id)}" aria-label="Delete">×</button>`:''}</div>${x.desc?`<p>${esc(x.desc)}</p>`:''}<span class="ld">${esc(fmtD(pk(x.date),{weekday:'short',day:'numeric',month:'short'}))}</span></div>`).join('');
+    return `<section><h3 class="sth" style="color:var(--lg)">${esc(LOG_NAMES[p])}</h3>
+      ${mine?`<form class="lmini" data-entry="${p}"><input class="lTitle" maxlength="80" placeholder="What did you learn?" required aria-label="Title"><input class="lDesc" maxlength="300" placeholder="Short description (optional)" aria-label="Description"><button>Add</button></form>`:''}
+      ${rows||'<p class="quiet">Nothing logged yet.</p>'}
+    </section>`;
+  };
+  const pEnt=entries.some(x=>x.owner==='b'&&x.date===today),pRec=lg.recordings.some(x=>x.date===today),pPh=lg.photos.some(x=>x.date===today);
+  const mineB=canEdit('b');
+  const check=`
+    <div class="cl3">
+      <div class="ci${pEnt?' done':''}"><b>${pEnt?'✓':'1'}</b>Knowledge logged</div>
+      <div class="ci${pRec?' done':''}"><b>${pRec?'✓':'2'}</b>Recording made</div>
+      <div class="ci${pPh?' done':''}"><b>${pPh?'✓':'3'}</b>Photo taken</div>
+    </div>
+    ${mineB?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+      <button type="button" class="recbtn" id="lRecBtn">● Record</button>
+      <button type="button" id="lPhotoBtn">📷 Take photo</button>
+      <input type="file" id="lPhotoFile" accept="image/*" capture="environment" hidden>
+    </div>`:''}
+    <div id="lRecordings">${lg.recordings.slice().sort((a,b)=>b.ts-a.ts).map(x=>`<div class="rrow"><audio controls src="${x.audio}"></audio><span class="ld">${esc(fmtD(pk(x.date),{day:'numeric',month:'short'}))}</span>${mineB?`<button class="x" data-delr="${esc(x.id)}" aria-label="Delete">×</button>`:''}</div>`).join('')||'<p class="quiet">No recordings yet.</p>'}</div>
+    <div class="pgrid">${lg.photos.slice().sort((a,b)=>b.ts-a.ts).map(x=>`<figure><img src="${x.image}" alt="">${mineB?`<button class="x" data-delp="${esc(x.id)}" aria-label="Delete">×</button>`:''}<figcaption>${esc(fmtD(pk(x.date),{day:'numeric',month:'short'}))}</figcaption></figure>`).join('')}</div>`;
+  return `
+    <div class="lcols">${col('b')}${col('c')}</div>
+    <h3 class="sth" style="color:var(--lg)">${esc(LOG_NAMES.b)}'s 3 things today</h3>
+    ${check}`;
+}
+function drawLogs(){
+  if(!lg)return;
+  const t=logsTarget();if(t)t.innerHTML=logsHTML();
+}
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('[data-entry]');if(!f)return;
+  e.preventDefault();e.stopPropagation();
+  const p=f.dataset.entry,title=f.querySelector('.lTitle').value.trim(),desc=f.querySelector('.lDesc').value.trim();
+  if(!title)return;
+  lSave(l=>l.entries.push({id:uid(),owner:p,title,desc,date:todayKey(),ts:Date.now()}));
+  f.reset();
+});
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('[data-lclose]')||t===lv)return lv.close();
+  for(const[attr,list] of [['dele','entries'],['delr','recordings'],['delp','photos']]){
+    const b=t.closest(`[data-${attr}]`);if(!b)continue;
+    if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='×'}},3000);return}
+    const id=b.dataset[attr];return lSave(l=>{l[list]=l[list].filter(x=>x.id!==id)});
+  }
+  if(t.id==='lPhotoBtn')return $('lPhotoFile').click();
+  if(t.id==='lRecBtn')return toggleRec();
+});
+$('logsBtn').onclick=openLogs;
+
+/* photo: downscale to keep the relay payload small */
+document.addEventListener('change',e=>{
+  if(e.target.id!=='lPhotoFile')return;
+  const file=e.target.files[0];if(!file)return;
+  const img=new Image(),reader=new FileReader();
+  reader.onload=()=>{img.onload=()=>{
+    const s=Math.min(1,900/Math.max(img.width,img.height));
+    const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const image=c.toDataURL('image/jpeg',.7);
+    lSave(l=>l.photos.push({id:uid(),owner:'b',image,date:todayKey(),ts:Date.now()}));
+  };img.src=reader.result};
+  reader.readAsDataURL(file);e.target.value='';
+});
+
+/* recording: short voice note, capped so it stays small enough to sync */
+let recStream=null,recMedia=null,recChunks=[];
+async function toggleRec(){
+  const btn=$('lRecBtn');
+  if(recMedia&&recMedia.state==='recording'){recMedia.stop();return}
+  try{recStream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){alert('Microphone access is needed to record.');return}
+  recChunks=[];recMedia=new MediaRecorder(recStream);
+  recMedia.ondataavailable=e=>recChunks.push(e.data);
+  recMedia.onstop=()=>{
+    recStream.getTracks().forEach(t=>t.stop());btn.classList.remove('on');btn.textContent='● Record';
+    const blob=new Blob(recChunks,{type:'audio/webm'});
+    if(blob.size>3000000){alert('That recording is too long to sync. Keep it under about a minute.');return}
+    const reader=new FileReader();
+    reader.onload=()=>lSave(l=>l.recordings.push({id:uid(),owner:'b',audio:reader.result,date:todayKey(),ts:Date.now()}));
+    reader.readAsDataURL(blob);
+  };
+  recMedia.start();btn.classList.add('on');btn.textContent='■ Stop';
+  // shortcut: hard 2-minute cap instead of a live timer; raise it if longer notes turn out to be needed
+  setTimeout(()=>{if(recMedia&&recMedia.state==='recording')recMedia.stop()},120000);
+}
+
 /* ---------- login ---------- */
 const gate=$("gate");
 const openGate=p=>{$("loginForm").hidden=false;$("pwForm").hidden=true;$("lgErr").textContent="";
-  $("lgP").innerHTML=["a","b"].map(k=>`<option value="${k}">${esc(data.names[k])}</option>`).join("");if(p)$("lgP").value=p;
+  $("lgP").innerHTML=["a","b","c"].map(k=>`<option value="${k}">${esc(k==='c'?'Tinashe':data.names[k])}</option>`).join("");if(p)$("lgP").value=p;
   $("lgPw").value="";if(!gate.open)gate.showModal();$("lgPw").focus()};
 const openPw=forced=>{$("loginForm").hidden=true;$("pwForm").hidden=false;$("pwErr").textContent="";
   $("pwWhy").textContent=forced?"First time in. Swap the default password for your own. You will use it from now on.":"Change your password.";
