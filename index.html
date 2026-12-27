@@ -479,6 +479,7 @@ const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),
 const NOW=key(monday(new Date()));
 const KANJI={a:'誇',b:'喜',c:'輝'};
 const KATA_START=new Date(2027,0,2).getTime();
+const pairStart=opp=>opp==='c'?KATA_START:0; // the Kata contest starts fresh at zero on 2 Jan — nothing earlier counts for either side
 const pvar=p=>p==='c'?'--lg':'--'+p; // Kata's duel colour is the Logs green, not a dedicated --c (that name's already a local override everywhere)
 let week=NOW,sha=null,data={names:{a:'Proud',b:'TrueJoy',c:'Kata'},currency:'$',items:[],meetings:[]};
 const WORKER="https://kasegi.kasegi-worker.workers.dev";
@@ -622,7 +623,7 @@ function meeting(S,A,B,opp){
   const btn=$('mtDone');
   if(btn)btn.onclick=()=>{
     if(!btn.classList.contains('sure')){btn.classList.add('sure');btn.textContent='Tap again to confirm';return}
-    const r=S.round,a=sumOf(x=>x.owner===opp&&inR(x,r)),b=sumOf(x=>x.owner==='b'&&inR(x,r));
+    const r=S.round,since=pairStart(opp),a=sumOf(x=>x.owner===opp&&inR(x,r)&&x.ts>=since),b=sumOf(x=>x.owner==='b'&&inR(x,r)&&x.ts>=since);
     save('Meeting held '+S.mk,d=>{if(!d.meetings.some(m=>m.date===S.mk&&(m.pair||'a')===opp))d.meetings.push({date:S.mk,pair:opp,by:sess.player,ts:Date.now(),[opp]:a,b})});
   };
 }
@@ -658,8 +659,8 @@ function render(){
   $('cycleLabel').innerHTML=`Week ${isoWeek(d)}<small>${esc(short(d))} – ${esc(short(end))}</small>`;
   $('now').hidden=week===NOW;$('next').disabled=week>=NOW;
   $('cur').value=data.currency;$('cur').disabled=!canEdit();
-  const S=state(opp),r=S.round;
-  const A=sumOf(x=>x.owner===opp&&inR(x,r)),B=sumOf(x=>x.owner==='b'&&inR(x,r));
+  const S=state(opp),r=S.round,since=pairStart(opp);
+  const A=sumOf(x=>x.owner===opp&&inR(x,r)&&x.ts>=since),B=sumOf(x=>x.owner==='b'&&inR(x,r)&&x.ts>=since);
   $('roundLbl').textContent=(S.reviewing?'Round under review · ':'This round · ')+short(r.start)+' – '+short(r.last);
   $('tnA').textContent=data.names[opp];$('tnB').textContent=data.names.b;
   $('totA').textContent=money(A);$('totB').textContent=money(B);
@@ -668,14 +669,14 @@ function render(){
   const pa=A+B?A/(A+B)*100:50;$('barA').style.width=pa+'%';$('barB').style.width=(100-pa)+'%';
   $('verdict').innerHTML=`<span>${esc(A===B?(A?'Dead level.':'Fresh round. Nobody has drawn first blood.'):`${A>B?data.names[opp]:data.names.b} leads the round by ${money(Math.abs(A-B))}.`)}</span>`;
   meeting(S,A,B,opp);
-  $('cols').innerHTML=[opp,'b'].map(p=>col(p,r)).join('');
+  $('cols').innerHTML=[opp,'b'].map(p=>col(p,r,opp)).join('');
   if($('stats').open)stats();
 }
-function col(p,r){
+function col(p,r,opp){
   const mine=canEdit(p),ro=mine?'':' disabled';
-  const locked=p==='c'&&Date.now()<KATA_START;
-  const list=data.items.filter(x=>x.owner===p&&x.week===week).sort((a,b)=>b.ts-a.ts);
-  const wk=list.reduce((s,x)=>s+(+x.amount||0),0),rd=sumOf(x=>x.owner===p&&inR(x,r));
+  const locked=p==='c'&&Date.now()<KATA_START,since=pairStart(opp);
+  const list=data.items.filter(x=>x.owner===p&&x.week===week&&x.ts>=since).sort((a,b)=>b.ts-a.ts);
+  const wk=list.reduce((s,x)=>s+(+x.amount||0),0),rd=sumOf(x=>x.owner===p&&inR(x,r)&&x.ts>=since);
   const rows=list.map(x=>`<article class="item${mine?' mine':''}"${mine?` data-edit="${esc(x.id)}" tabindex="0" role="button" aria-label="Edit ${esc(x.name)}"`:''}>
       <h3>${esc(x.name)}</h3><span class="amt">${NET(x)>0?'+':NET(x)<0?'−':''}${esc(money(Math.abs(NET(x))))}</span>
       <span class="pc">Paid <b>${esc(money(PAID(x)))}</b> · Used <b>${esc(money(COST(x)))}</b></span>
@@ -694,12 +695,12 @@ function col(p,r){
 const PAID=x=>x.paid!=null?+x.paid:+x.amount||0, COST=x=>+x.cost||0, NET=x=>PAID(x)-COST(x);
 const tot=items=>({paid:items.reduce((s,x)=>s+PAID(x),0),cost:items.reduce((s,x)=>s+COST(x),0),net:items.reduce((s,x)=>s+NET(x),0),n:items.length});
 function stats(){
-  const opp=currentOpp(),S=state(opp),pairItems=data.items.filter(x=>x.owner===opp||x.owner==='b');
+  const opp=currentOpp(),S=state(opp),since=pairStart(opp),pairItems=data.items.filter(x=>(x.owner===opp||x.owner==='b')&&x.ts>=since);
   const first=pairItems.length?Math.min(...pairItems.map(x=>x.ts)):Date.now();
   const rounds=[];let r=roundOf(first);
   while(r.start<=S.round.start){rounds.push(r);r=roundOf(r.end.getTime())}
   const rows=rounds.map(r=>{
-    const ia=data.items.filter(x=>x.owner===opp&&inR(x,r)),ib=data.items.filter(x=>x.owner==='b'&&inR(x,r));
+    const ia=data.items.filter(x=>x.owner===opp&&inR(x,r)&&x.ts>=since),ib=data.items.filter(x=>x.owner==='b'&&inR(x,r)&&x.ts>=since);
     const A=tot(ia),B=tot(ib),live=r.key===S.round.key,m=held(key(r.end),opp);
     return{r,ia,ib,A,B,a:A.net,b:B.net,live,m,win:live||A.net===B.net?null:A.net>B.net?opp:'b'};
   });
